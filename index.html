@@ -4,16 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>منطقة شرق غزة - نظام إدارة قاعدة البيانات</title>
+  
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- خط Cairo العربي -->
+  
+  <!-- Google Font: Cairo -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <!-- مكتبة SheetJS لعرض ملفات الإكسل داخل التطبيق -->
+  
+  <!-- SheetJS (Excel Parser) -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-  <!-- مكتبة PDF.js لعرض ملفات PDF داخل التطبيق -->
+  
+  <!-- PDF.js (In-App PDF Renderer) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
   <style>
     * { font-family: 'Cairo', sans-serif; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body { background-color: #f3f5f8; color: #1e293b; margin: 0; padding: 0; overflow-x: hidden; }
@@ -22,23 +27,24 @@
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
     .drawer-transition { transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1); }
     .card-press:active { transform: scale(0.98); }
-    /* تنسيق جدول الإكسل داخل العارض المدمج */
+    
+    /* تنسيق جداول الإكسل داخل العارض المدمج */
     .excel-table { border-collapse: collapse; width: 100%; font-size: 12px; background: #fff; }
-    .excel-table th, .excel-table td { border: 1px solid #cbd5e1; padding: 6px 10px; text-align: right; white-space: nowrap; }
+    .excel-table th, .excel-table td { border: 1px solid #cbd5e1; padding: 7px 10px; text-align: right; white-space: nowrap; }
     .excel-table tr:first-child th, .excel-table tr:first-child td { background: #13315c; color: #fff; font-weight: 700; position: sticky; top: 0; z-index: 2; }
     .excel-table tr:nth-child(even) td { background: #f8fafc; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- إشعار عائم (Toast) بدلاً من alert -->
+  <!-- إشعار عائم (Toast) -->
   <div id="toastContainer" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[120] hidden max-w-[92vw]">
     <div id="toastBox" class="px-4 py-2.5 rounded-xl shadow-xl text-xs font-bold text-white bg-slate-800 flex items-center gap-2">
       <span id="toastMessage"></span>
     </div>
   </div>
 
-  <!-- نافذة تأكيد مخصصة بدلاً من confirm -->
+  <!-- نافذة تأكيد مخصصة -->
   <div id="confirmModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-[1px] z-[110] hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl w-full max-w-xs p-4 shadow-2xl space-y-3 text-center">
       <div class="w-10 h-10 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mx-auto text-lg font-bold">!</div>
@@ -54,7 +60,7 @@
   <!-- خلفية القائمة الجانبية -->
   <div id="drawerOverlay" onclick="toggleDrawer(false)" class="fixed inset-0 bg-slate-900/60 backdrop-blur-[1px] z-40 hidden opacity-0 transition-opacity duration-200"></div>
 
-  <!-- القائمة الجانبية المنزلقة الداكنة -->
+  <!-- القائمة الجانبية المنزلقة -->
   <aside id="sidebarDrawer" class="fixed top-0 right-0 h-full w-72 max-w-[82vw] bg-[#0f172a] text-white z-50 transform translate-x-full drawer-transition flex flex-col shadow-2xl">
     <div class="p-4 border-b border-slate-800 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
@@ -89,10 +95,10 @@
     <nav id="sidebarNavList" class="flex-1 overflow-y-auto px-3 pb-6 space-y-1"></nav>
   </aside>
 
-  <!-- الشريط العلوي (غير مثبت - يختفي عند التمرير للأسفل) -->
+  <!-- الشريط العلوي (غير مثبت - يتحرك مع السحب) -->
   <header class="w-full bg-white border-b border-slate-200 px-3 py-2.5">
     <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 min-w-0">
         <button onclick="toggleDrawer(true)" aria-label="القائمة" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition shrink-0">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
@@ -106,20 +112,15 @@
 
       <div class="flex items-center gap-1.5 shrink-0">
         <!-- شارة حالة التزامن السحابي -->
-        <span id="syncBadge" class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
-          <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-          <span id="syncText">محلي</span>
+        <span id="syncBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span id="syncText">سحابي متزامن</span>
         </span>
 
         <!-- زر دخول / خروج الأدمن -->
         <button id="adminToggleBtn" onclick="handleAdminButtonClick()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
           <span id="adminBtnIcon">🔒</span>
           <span id="adminBtnText">دخول الأدمن</span>
-        </button>
-
-        <!-- زر إعدادات السحابة (يظهر للأدمن فقط) -->
-        <button id="cloudSettingsBtn" onclick="openConfigModal()" title="إعدادات السحابة" class="hidden w-8 h-8 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 items-center justify-center text-xs border border-blue-200">
-          ⚙️
         </button>
       </div>
     </div>
@@ -128,7 +129,7 @@
   <!-- المحتوى الرئيسي -->
   <main class="flex-1 w-full max-w-3xl mx-auto px-3 py-3 space-y-3">
 
-    <!-- شريط حالة وضع المشاهدة / وضع الأدمن -->
+    <!-- شريط حالة وضع الأدمن -->
     <div id="modeStatusBar" class="hidden rounded-xl px-3 py-1.5 text-[11px] font-bold flex items-center justify-between bg-emerald-50 text-emerald-800 border border-emerald-200">
       <span>🔓 وضع الأدمن مفعّل — يمكنك الإضافة والتعديل والحذف وتحديث البيانات للجميع.</span>
     </div>
@@ -167,7 +168,7 @@
         <button onclick="exportAllCSV()" class="text-[11px] font-bold text-blue-600 hover:underline">تصدير شامل (CSV)</button>
       </div>
 
-      <!-- شبكة الأقسام الـ 12 المدمجة (عمودان على الجوال و3 على الشاشات الأكبر) -->
+      <!-- شبكة الأقسام الـ 12 المدمجة -->
       <section id="compactSectionsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 pb-6"></section>
     </div>
 
@@ -261,8 +262,7 @@
             </label>
             <input id="fileAttachmentInput" type="file" multiple accept=".xlsx,.xls,.csv,.pdf,image/*" onchange="handleFileSelect(event)" class="hidden" />
           </div>
-          <p class="text-[10px] text-slate-500">تُحفظ الملفات وتُفتح داخل التطبيق مباشرة. للتزامن السحابي، يُفضّل ألا يتجاوز إجمالي مرفقات السجل الواحد 800 كيلوبايت.</p>
-          <div id="attachmentSizeWarn" class="hidden text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1"></div>
+          <p class="text-[10px] text-slate-500">تُحفظ الملفات سحابياً ومحلياً وتُفتح داخل التطبيق للجميع (الحد الأقصى 850 كيلوبايت للملف الواحد).</p>
           <div id="pendingAttachmentsList" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
         </div>
 
@@ -274,17 +274,20 @@
     </div>
   </div>
 
-  <!-- العارض المدمج الشامل داخل التطبيق (Excel / PDF / Images) -->
+  <!-- العارض المدمج الشامل بملء الشاشة (عارض الملفات المدمج) -->
   <div id="inAppViewerModal" class="fixed inset-0 bg-slate-900/95 z-[80] hidden flex-col">
     <div class="bg-[#0f172a] text-white px-3 py-2.5 border-b border-slate-700 flex items-center justify-between gap-2 shrink-0">
       <div class="flex items-center gap-2 min-w-0">
         <span id="viewerIcon" class="text-base">📄</span>
         <div class="min-w-0">
-          <h3 id="viewerTitle" class="text-xs sm:text-sm font-extrabold truncate">عرض الملف</h3>
+          <h3 id="viewerTitle" class="text-xs sm:text-sm font-extrabold truncate">عارض الملفات المدمج</h3>
           <p id="viewerMeta" class="text-[10px] text-slate-400 truncate"></p>
         </div>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
+        <button id="viewerDownloadCopyBtn" onclick="downloadViewedFileCopy()" class="hidden px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold">
+          تنزيل نسخة
+        </button>
         <button onclick="closeInAppViewer()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">
           ✕ إغلاق
         </button>
@@ -298,16 +301,12 @@
     </div>
 
     <!-- شريط أدوات PDF -->
-    <div id="pdfToolbar" class="hidden bg-slate-800 text-white border-b border-slate-700 px-3 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
+    <div id="pdfToolbar" class="hidden bg-slate-800 text-white border-b border-slate-700 px-3 py-2 flex items-center justify-between gap-2 shrink-0">
+      <span id="pdfPagesCountLabel" class="text-xs font-bold text-slate-200">جميع الصفحات</span>
       <div class="flex items-center gap-1.5">
-        <button onclick="changePdfPage(-1)" class="px-2 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold">السابقة</button>
-        <span id="pdfPageInfo" class="text-xs font-bold text-slate-200 px-1">1 / 1</span>
-        <button onclick="changePdfPage(1)" class="px-2 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold">التالية</button>
-      </div>
-      <div class="flex items-center gap-1.5">
-        <button onclick="changePdfZoom(-0.2)" class="px-2 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold">−</button>
+        <button onclick="changePdfZoom(-0.2)" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold">− تصغير</button>
         <span id="pdfZoomLabel" class="text-[11px] font-bold px-1">100%</span>
-        <button onclick="changePdfZoom(0.2)" class="px-2 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold">+</button>
+        <button onclick="changePdfZoom(0.2)" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold">+ تكبير</button>
       </div>
     </div>
 
@@ -319,51 +318,37 @@
     </div>
 
     <!-- منطقة العرض -->
-    <div id="viewerBody" class="flex-1 overflow-auto p-3 flex flex-col items-center justify-start bg-slate-900/50"></div>
+    <div id="viewerBody" class="flex-1 overflow-auto p-3 flex flex-col items-center justify-start bg-slate-900/50 space-y-3"></div>
   </div>
 
-  <!-- نافذة إعدادات Firebase السحابية (للأدمن فقط) -->
-  <div id="configModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-[1px] z-50 hidden items-center justify-center p-3">
-    <div class="bg-white rounded-2xl w-full max-w-md p-4 shadow-2xl space-y-3">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-        <h3 class="font-extrabold text-sm text-slate-800">⚙️ إعدادات التزامن السحابي (Firebase)</h3>
-        <button onclick="closeConfigModal()" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 text-xs font-bold">✕</button>
-      </div>
-      <p class="text-[11px] text-slate-600 leading-relaxed">
-        لتفعيل التزامن التلقائي <strong>لجميع الزوار</strong>، ضع بيانات مشروع <strong>Schools</strong> داخل متغير <code class="bg-slate-100 px-1 rounded">HARDCODED_FIREBASE_CONFIG</code> في أعلى الكود على GitHub. يمكنك أيضاً اختبارها هنا مؤقتاً:
-      </p>
-      <textarea id="firebaseConfigInput" rows="6" dir="ltr" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "storageBucket": "...", "messagingSenderId": "...", "appId": "..."}' class="w-full border border-slate-300 rounded-xl p-2.5 text-[11px] font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
-      <div class="flex justify-end gap-2 pt-1">
-        <button onclick="closeConfigModal()" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">إغلاق</button>
-        <button onclick="saveFirebaseConfig()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">حفظ وتفعيل</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Firebase Compat SDK -->
+  <!-- Firebase JS SDK v10.12.2 Compat -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
   <script>
     // =========================================================================
-    // 1) كلمة مرور الأدمن (يمكنك تغييرها بسهولة من هنا)
+    // 1) كلمة مرور الأدمن
     // =========================================================================
     const ADMIN_PASSWORD = "admin2026";
 
     // =========================================================================
-    // 2) إعدادات Firebase الثابتة للتزامن التلقائي عند جميع المستخدمين
-    // انسخ قيم مشروعك (Schools) من Firebase Console والصقها بين علامتي التنصيص
+    // 2) إعدادات Firebase المدمجة للتزامن الفوري التلقائي للجميع
     // =========================================================================
     const HARDCODED_FIREBASE_CONFIG = {
-      apiKey: "",
-      authDomain: "",
-      projectId: "",
-      storageBucket: "",
-      messagingSenderId: "",
-      appId: ""
+      apiKey: "AIzaSyAtHCYBovKwwKJ2J1DAFMbpV5PuJkG7F5Q",
+      authDomain: "schools-86e26.firebaseapp.com",
+      projectId: "schools-86e26",
+      storageBucket: "schools-86e26.firebasestorage.app",
+      messagingSenderId: "749782988590",
+      appId: "1:749782988590:web:5a76ad2ebf1d50e53aecbf",
+      measurementId: "G-1MGY42HE25"
     };
 
-    // إعداد Worker لمكتبة PDF.js
+    // تهيئة Firebase فوراً عند التحميل
+    firebase.initializeApp(HARDCODED_FIREBASE_CONFIG);
+    const firestoreDb = firebase.firestore();
+
+    // تهيئة Worker لمكتبة PDF.js
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
@@ -399,32 +384,31 @@
       rose:    { border: 'border-r-rose-500',    badge: 'bg-rose-50 text-rose-700' }
     };
 
-    const FB_CONFIG_KEY = 'east_gaza_firebase_config_override';
+    const SECTIONS_COLLECTION = 'east_gaza_sections';
+    const FILES_COLLECTION = 'east_gaza_files';
     const ADMIN_SESSION_KEY = 'east_gaza_is_admin';
-    const FIRESTORE_COLLECTION = 'east_gaza_records';
 
     // حالة التطبيق
-    let allRecords = []; // مصفوفة مسطحة لجميع السجلات (كل سجل يحتوي على sectionId)
+    let sectionRecordsMap = {}; // { [sectionId]: Array<Record> }
     let currentSectionId = null;
-    let pendingAttachments = [];
+    let pendingFiles = []; // [{ id, name, type, isImage, size, dataUrl, isNew }]
+    let removedFileIds = [];
     let isAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY) === 'true';
-    let firestoreDb = null;
-    let unsubscribeFirestore = null;
     let toastTimer = null;
 
     // حالة العارض المدمج
+    let currentViewedFile = null; // { name, dataUrl }
     let currentWorkbook = null;
     let currentPdfDoc = null;
-    let currentPdfPage = 1;
-    let currentPdfScale = 1.2;
+    let currentPdfScale = 1.1;
     let currentImageScale = 1.0;
 
-    // ================== IndexedDB للتخزين المحلي السريع والعمل بدون إنترنت ==================
-    const IDB_NAME = 'EastGazaOfflineCacheDB';
-    const IDB_STORE = 'records_store';
+    // ================== IndexedDB لتخزين ملفات المرفقات محلياً ("east_gaza_files_db") ==================
+    const IDB_NAME = 'east_gaza_files_db';
+    const IDB_STORE = 'files_store';
     let idbInstance = null;
 
-    function openLocalDB() {
+    function openFilesDB() {
       return new Promise((resolve, reject) => {
         if (idbInstance) return resolve(idbInstance);
         const req = indexedDB.open(IDB_NAME, 1);
@@ -439,43 +423,31 @@
       });
     }
 
-    async function idbGetAllRecords() {
-      const db = await openLocalDB();
+    async function idbGetFile(fileId) {
+      const db = await openFilesDB();
       return new Promise((resolve, reject) => {
         const tx = db.transaction(IDB_STORE, 'readonly');
-        const req = tx.objectStore(IDB_STORE).getAll();
-        req.onsuccess = () => resolve(req.result || []);
+        const req = tx.objectStore(IDB_STORE).get(fileId);
+        req.onsuccess = () => resolve(req.result || null);
         req.onerror = e => reject(e.target.error);
       });
     }
 
-    async function idbPutRecord(record) {
-      const db = await openLocalDB();
+    async function idbSaveFile(fileObj) {
+      const db = await openFilesDB();
       return new Promise((resolve, reject) => {
         const tx = db.transaction(IDB_STORE, 'readwrite');
-        tx.objectStore(IDB_STORE).put(record);
+        tx.objectStore(IDB_STORE).put(fileObj);
         tx.oncomplete = () => resolve();
         tx.onerror = e => reject(e.target.error);
       });
     }
 
-    async function idbDeleteRecord(id) {
-      const db = await openLocalDB();
+    async function idbDeleteFile(fileId) {
+      const db = await openFilesDB();
       return new Promise((resolve, reject) => {
         const tx = db.transaction(IDB_STORE, 'readwrite');
-        tx.objectStore(IDB_STORE).delete(id);
-        tx.oncomplete = () => resolve();
-        tx.onerror = e => reject(e.target.error);
-      });
-    }
-
-    async function idbReplaceAllRecords(records) {
-      const db = await openLocalDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(IDB_STORE, 'readwrite');
-        const store = tx.objectStore(IDB_STORE);
-        store.clear();
-        records.forEach(r => store.put(r));
+        tx.objectStore(IDB_STORE).delete(fileId);
         tx.oncomplete = () => resolve();
         tx.onerror = e => reject(e.target.error);
       });
@@ -513,12 +485,11 @@
       });
     }
 
-    // ================== إدارة صلاحيات الأدمن ==================
+    // ================== صلاحيات الأدمن ==================
     function updateAdminUI() {
       const btn = document.getElementById('adminToggleBtn');
       const icon = document.getElementById('adminBtnIcon');
       const text = document.getElementById('adminBtnText');
-      const settingsBtn = document.getElementById('cloudSettingsBtn');
       const statusBar = document.getElementById('modeStatusBar');
       const addBtn = document.getElementById('addRecordBtn');
 
@@ -526,8 +497,6 @@
         icon.textContent = '🔓';
         text.textContent = 'خروج الأدمن';
         btn.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border border-emerald-300 transition';
-        settingsBtn.classList.remove('hidden');
-        settingsBtn.classList.add('flex');
         statusBar.classList.remove('hidden');
         addBtn.classList.remove('hidden');
         addBtn.classList.add('flex');
@@ -535,8 +504,6 @@
         icon.textContent = '🔒';
         text.textContent = 'دخول الأدمن';
         btn.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition';
-        settingsBtn.classList.add('hidden');
-        settingsBtn.classList.remove('flex');
         statusBar.classList.add('hidden');
         addBtn.classList.add('hidden');
         addBtn.classList.remove('flex');
@@ -581,75 +548,43 @@
       }
     }
 
-    // ================== التزامن السحابي الفوري (Firebase Firestore) ==================
-    function getActiveFirebaseConfig() {
-      const overrideRaw = localStorage.getItem(FB_CONFIG_KEY);
-      if (overrideRaw) {
-        try {
-          const parsed = JSON.parse(overrideRaw);
-          if (parsed && parsed.apiKey && parsed.projectId) return parsed;
-        } catch (e) {}
-      }
-      if (HARDCODED_FIREBASE_CONFIG.apiKey && HARDCODED_FIREBASE_CONFIG.projectId) {
-        return HARDCODED_FIREBASE_CONFIG;
-      }
-      return null;
-    }
-
-    function updateSyncStatus(label, state) {
+    // ================== التزامن اللحظي مع Cloud Firestore ==================
+    function setSyncBadge(text, isHealthy) {
       const badge = document.getElementById('syncBadge');
       const dot = document.getElementById('syncDot');
-      document.getElementById('syncText').textContent = label;
-      if (state === 'cloud') {
-        badge.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+      document.getElementById('syncText').textContent = text;
+      if (isHealthy) {
+        badge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
         dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse';
-      } else if (state === 'error') {
-        badge.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200';
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-500';
       } else {
-        badge.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200';
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
+        badge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-500';
       }
     }
 
-    function initCloudSync() {
-      const config = getActiveFirebaseConfig();
-      if (!config) {
-        updateSyncStatus('محلي فقط', 'local');
-        return;
-      }
-      try {
-        if (!firebase.apps.length) {
-          firebase.initializeApp(config);
-        }
-        firestoreDb = firebase.firestore();
-        updateSyncStatus('سحابي متزامن', 'cloud');
+    function startRealtimeSync() {
+      SECTIONS.forEach(s => {
+        if (!Array.isArray(sectionRecordsMap[s.id])) sectionRecordsMap[s.id] = [];
+      });
 
-        if (unsubscribeFirestore) unsubscribeFirestore();
-        unsubscribeFirestore = firestoreDb.collection(FIRESTORE_COLLECTION).onSnapshot(async snapshot => {
-          const cloudList = [];
-          snapshot.forEach(doc => {
-            cloudList.push({ id: doc.id, ...doc.data() });
-          });
-          // ترتيب من الأحدث للأقدم
-          cloudList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-          allRecords = cloudList;
-          await idbReplaceAllRecords(allRecords).catch(console.error);
-          refreshAllViews();
-          updateSyncStatus('سحابي متزامن', 'cloud');
-        }, err => {
-          console.error('Firestore listener error:', err);
-          updateSyncStatus('خطأ تزامن', 'error');
+      firestoreDb.collection(SECTIONS_COLLECTION).onSnapshot(snapshot => {
+        const updatedMap = {};
+        SECTIONS.forEach(s => { updatedMap[s.id] = []; });
+
+        snapshot.forEach(doc => {
+          const data = doc.data();
+          if (data && Array.isArray(data.records)) {
+            updatedMap[doc.id] = data.records;
+          }
         });
-      } catch (err) {
-        console.error('Firebase init error:', err);
-        updateSyncStatus('إعدادات غير صالحة', 'error');
-      }
-    }
 
-    // ================== مساعدات العرض والتنقل ==================
-    function getRecordsBySection(sectionId) {
-      return allRecords.filter(r => r.sectionId === sectionId);
+        sectionRecordsMap = updatedMap;
+        setSyncBadge('سحابي متزامن', true);
+        refreshAllViews();
+      }, err => {
+        console.error('Firestore onSnapshot error:', err);
+        setSyncBadge('تعذر التزامن', false);
+      });
     }
 
     function refreshAllViews() {
@@ -658,6 +593,7 @@
       if (currentSectionId) renderSectionRecords();
     }
 
+    // ================== التنقل وعرض الأقسام ==================
     function toggleDrawer(open) {
       const drawer = document.getElementById('sidebarDrawer');
       const overlay = document.getElementById('drawerOverlay');
@@ -675,7 +611,7 @@
     function renderSidebar() {
       const nav = document.getElementById('sidebarNavList');
       nav.innerHTML = SECTIONS.map(sec => {
-        const count = getRecordsBySection(sec.id).length;
+        const count = (sectionRecordsMap[sec.id] || []).length;
         const activeClass = currentSectionId === sec.id ? 'bg-slate-800 text-white' : 'text-slate-300 hover:bg-slate-800/60 hover:text-white';
         return `
           <button onclick="openSection('${sec.id}'); toggleDrawer(false);" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition ${activeClass}">
@@ -696,7 +632,7 @@
       const filtered = SECTIONS.filter(sec => {
         if (!query) return true;
         const inName = sec.name.toLowerCase().includes(query) || sec.desc.toLowerCase().includes(query);
-        const inRecords = getRecordsBySection(sec.id).some(r =>
+        const inRecords = (sectionRecordsMap[sec.id] || []).some(r =>
           (r.title && r.title.toLowerCase().includes(query)) ||
           (r.location && r.location.toLowerCase().includes(query)) ||
           (r.notes && r.notes.toLowerCase().includes(query))
@@ -705,7 +641,7 @@
       });
 
       grid.innerHTML = filtered.map(sec => {
-        const count = getRecordsBySection(sec.id).length;
+        const count = (sectionRecordsMap[sec.id] || []).length;
         const theme = COLOR_MAP[sec.color] || COLOR_MAP.blue;
         return `
           <button onclick="openSection('${sec.id}')" class="card-press bg-white hover:bg-slate-50 rounded-xl border border-slate-200/90 border-r-4 ${theme.border} p-2.5 text-right shadow-xs flex flex-col justify-between transition">
@@ -750,7 +686,7 @@
     }
 
     // ================== معالجة المرفقات (Excel / PDF / Images) ==================
-    function getFileKind(name = '', mime = '') {
+    function detectFileType(name = '', mime = '') {
       const lower = name.toLowerCase();
       if (mime.startsWith('image/') || lower.match(/\.(jpg|jpeg|png|gif|webp)$/)) return 'image';
       if (mime === 'application/pdf' || lower.endsWith('.pdf')) return 'pdf';
@@ -758,20 +694,20 @@
       return 'other';
     }
 
-    function getKindIcon(kind) {
-      if (kind === 'image') return '🖼️';
-      if (kind === 'pdf') return '📄';
-      if (kind === 'excel') return '📊';
+    function getFileIcon(type) {
+      if (type === 'image') return '🖼️';
+      if (type === 'pdf') return '📄';
+      if (type === 'excel') return '📊';
       return '📎';
     }
 
-    function formatSize(bytes = 0) {
+    function formatBytes(bytes = 0) {
       if (bytes < 1024) return bytes + ' B';
       if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
       return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
     }
 
-    function compressImageToDataURL(file) {
+    function compressImageViaCanvas(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = e => {
@@ -787,7 +723,7 @@
             canvas.width = w;
             canvas.height = h;
             canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', 0.7));
+            resolve(canvas.toDataURL('image/jpeg', 0.72));
           };
           img.onerror = reject;
           img.src = e.target.result;
@@ -797,7 +733,7 @@
       });
     }
 
-    function readFileAsDataURL(file) {
+    function readAsDataURL(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result);
@@ -809,23 +745,31 @@
     async function handleFileSelect(event) {
       const files = Array.from(event.target.files || []);
       for (const file of files) {
-        const kind = getFileKind(file.name, file.type);
+        const fType = detectFileType(file.name, file.type);
+        const isImg = fType === 'image';
         try {
-          const dataUrl = (kind === 'image')
-            ? await compressImageToDataURL(file)
-            : await readFileAsDataURL(file);
+          const dataUrl = isImg
+            ? await compressImageViaCanvas(file)
+            : await readAsDataURL(file);
 
           const approxBytes = Math.round((dataUrl.length * 3) / 4);
-          pendingAttachments.push({
-            id: 'att_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          if (approxBytes > 850 * 1024) {
+            showToast(`الملف "${file.name}" يتجاوز الحد السحابي (850 كيلوبايت).`, 'error');
+            continue;
+          }
+
+          pendingFiles.push({
+            id: 'file_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
             name: file.name,
-            kind,
+            type: fType,
+            isImage: isImg,
             size: approxBytes,
-            dataUrl
+            dataUrl,
+            isNew: true
           });
         } catch (err) {
-          console.error(err);
-          showToast(`تعذر قراءة الملف "${file.name}"`, 'error');
+          console.error('File processing error:', err);
+          showToast(`تعذر قراءة الملف "${file.name}".`, 'error');
         }
       }
       event.target.value = '';
@@ -834,39 +778,45 @@
 
     function renderPendingAttachments() {
       const box = document.getElementById('pendingAttachmentsList');
-      const warn = document.getElementById('attachmentSizeWarn');
-
-      const totalBytes = pendingAttachments.reduce((sum, a) => sum + (a.size || 0), 0);
-      if (totalBytes > 800 * 1024) {
-        warn.textContent = `تنبيه: إجمالي حجم المرفقات (${formatSize(totalBytes)}) يتجاوز 800 كيلوبايت وقد لا يقبل Firebase حفظها في السحابة.`;
-        warn.classList.remove('hidden');
-      } else {
-        warn.classList.add('hidden');
-      }
-
-      if (!pendingAttachments.length) {
+      if (!pendingFiles.length) {
         box.innerHTML = '';
         return;
       }
-
-      box.innerHTML = pendingAttachments.map((att, idx) => `
+      box.innerHTML = pendingFiles.map((f, idx) => `
         <div class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-[11px]">
           <div class="flex items-center gap-1.5 truncate">
-            <span>${getKindIcon(att.kind)}</span>
-            <span class="truncate font-semibold text-slate-700">${escapeHtml(att.name)}</span>
-            <span class="text-[10px] text-slate-400 shrink-0">(${formatSize(att.size)})</span>
+            <span>${getFileIcon(f.type)}</span>
+            <span class="truncate font-semibold text-slate-700">${escapeHtml(f.name)}</span>
+            ${f.size ? `<span class="text-[10px] text-slate-400 shrink-0">(${formatBytes(f.size)})</span>` : ''}
           </div>
-          <button type="button" onclick="removePendingAttachment(${idx})" class="text-rose-500 font-bold px-1.5">✕</button>
+          <button type="button" onclick="removePendingFile(${idx})" class="text-rose-500 font-bold px-1.5">✕</button>
         </div>
       `).join('');
     }
 
-    function removePendingAttachment(idx) {
-      pendingAttachments.splice(idx, 1);
+    function removePendingFile(idx) {
+      const removed = pendingFiles.splice(idx, 1)[0];
+      if (removed && !removed.isNew && removed.id) {
+        removedFileIds.push(removed.id);
+      }
       renderPendingAttachments();
     }
 
-    // تحويل DataURL إلى Uint8Array للعارض المدمج
+    // جلب بيانات الملف (من IndexedDB أولاً أو من Firestore وتخزينه محلياً)
+    async function fetchAttachmentData(attMeta) {
+      let localObj = await idbGetFile(attMeta.id).catch(() => null);
+      if (localObj && localObj.dataUrl) {
+        return localObj.dataUrl;
+      }
+      const snap = await firestoreDb.collection(FILES_COLLECTION).doc(attMeta.id).get();
+      if (snap.exists && snap.data() && snap.data().dataUrl) {
+        const dataUrl = snap.data().dataUrl;
+        await idbSaveFile({ id: attMeta.id, name: attMeta.name, type: attMeta.type, dataUrl }).catch(() => {});
+        return dataUrl;
+      }
+      return null;
+    }
+
     function dataUrlToUint8Array(dataUrl) {
       const base64 = dataUrl.split(',')[1] || '';
       const binary = atob(base64);
@@ -875,48 +825,75 @@
       return bytes;
     }
 
-    // ================== العارض المدمج الشامل (Excel / PDF / Images) ==================
-    function openAttachmentInViewer(recordId, attId) {
-      const rec = allRecords.find(r => r.id === recordId);
+    // ================== العارض المدمج الشامل بملء الشاشة ==================
+    async function openAttachmentViewer(recordId, attId) {
+      if (!currentSectionId) return;
+      const rec = (sectionRecordsMap[currentSectionId] || []).find(r => r.id === recordId);
       if (!rec || !Array.isArray(rec.attachments)) return;
       const att = rec.attachments.find(a => a.id === attId);
-      if (!att || !att.dataUrl) {
-        showToast('تعذر العثور على بيانات المرفق.', 'error');
-        return;
-      }
+      if (!att) return;
 
       const modal = document.getElementById('inAppViewerModal');
       const body = document.getElementById('viewerBody');
+      const dlBtn = document.getElementById('viewerDownloadCopyBtn');
+
       document.getElementById('excelToolbar').classList.add('hidden');
       document.getElementById('pdfToolbar').classList.add('hidden');
       document.getElementById('imageToolbar').classList.add('hidden');
+      dlBtn.classList.add('hidden');
+      currentViewedFile = null;
 
-      document.getElementById('viewerIcon').textContent = getKindIcon(att.kind);
+      document.getElementById('viewerIcon').textContent = getFileIcon(att.type);
       document.getElementById('viewerTitle').textContent = att.name;
-      document.getElementById('viewerMeta').textContent =
-        att.kind === 'excel' ? 'عارض جداول إكسل المدمج' :
-        att.kind === 'pdf' ? 'عارض ملفات PDF المدمج' : 'عارض الصور المدمج';
+      document.getElementById('viewerMeta').textContent = 'عارض الملفات المدمج • جاري التحميل...';
+      body.innerHTML = '<div class="text-white text-xs font-bold py-12">جاري جلب الملف من السحابة...</div>';
 
-      body.innerHTML = '<div class="text-white text-xs font-bold py-10">جاري فتح الملف...</div>';
       modal.classList.remove('hidden');
       modal.classList.add('flex');
 
-      if (att.kind === 'image') {
-        currentImageScale = 1.0;
-        document.getElementById('imageZoomLabel').textContent = '100%';
-        document.getElementById('imageToolbar').classList.remove('hidden');
-        body.innerHTML = `
-          <div class="w-full flex items-center justify-center py-2">
-            <img id="viewedImageEl" src="${att.dataUrl}" alt="${escapeHtml(att.name)}" style="transform: scale(1); transform-origin: top center;" class="max-h-[80vh] max-w-full rounded-xl shadow-2xl object-contain bg-white transition-transform duration-150" />
-          </div>
-        `;
-      } else if (att.kind === 'excel') {
-        renderExcelViewer(att.dataUrl);
-      } else if (att.kind === 'pdf') {
-        renderPdfViewer(att.dataUrl);
-      } else {
-        body.innerHTML = `<div class="bg-white rounded-xl p-6 text-center text-xs font-bold text-slate-700 mt-10">هذا النوع من الملفات غير مدعوم للعرض المباشر.</div>`;
+      try {
+        const dataUrl = await fetchAttachmentData(att);
+        if (!dataUrl) {
+          body.innerHTML = '<div class="bg-rose-50 text-rose-700 rounded-xl p-4 text-xs font-bold mt-8">تعذر العثور على بيانات هذا الملف.</div>';
+          document.getElementById('viewerMeta').textContent = 'عارض الملفات المدمج';
+          return;
+        }
+
+        currentViewedFile = { name: att.name, dataUrl };
+        dlBtn.classList.remove('hidden');
+
+        if (att.isImage || att.type === 'image') {
+          document.getElementById('viewerMeta').textContent = 'عارض الملفات المدمج • صورة';
+          currentImageScale = 1.0;
+          document.getElementById('imageZoomLabel').textContent = '100%';
+          document.getElementById('imageToolbar').classList.remove('hidden');
+          body.innerHTML = `
+            <div class="w-full flex items-center justify-center py-2">
+              <img id="viewedImageEl" src="${dataUrl}" alt="${escapeHtml(att.name)}" style="transform: scale(1); transform-origin: top center;" class="max-h-[80vh] max-w-full rounded-xl shadow-2xl object-contain bg-white transition-transform duration-150" />
+            </div>
+          `;
+        } else if (att.type === 'excel') {
+          document.getElementById('viewerMeta').textContent = 'عارض الملفات المدمج • جدول إكسل';
+          renderExcelInViewer(dataUrl);
+        } else if (att.type === 'pdf') {
+          document.getElementById('viewerMeta').textContent = 'عارض الملفات المدمج • مستند PDF';
+          await renderPdfInViewer(dataUrl);
+        } else {
+          document.getElementById('viewerMeta').textContent = 'عارض الملفات المدمج';
+          body.innerHTML = '<div class="bg-white rounded-xl p-6 text-xs font-bold text-slate-700 mt-8">اضغط على "تنزيل نسخة" في الأعلى لفتح هذا الملف.</div>';
+        }
+      } catch (err) {
+        console.error('Viewer load error:', err);
+        body.innerHTML = '<div class="bg-rose-50 text-rose-700 rounded-xl p-4 text-xs font-bold mt-8">حدث خطأ أثناء فتح الملف.</div>';
       }
+    }
+
+    function downloadViewedFileCopy() {
+      if (!currentViewedFile) return;
+      const a = document.createElement('a');
+      a.href = currentViewedFile.dataUrl;
+      a.download = currentViewedFile.name || 'file';
+      a.click();
     }
 
     function changeImageZoom(delta) {
@@ -926,7 +903,7 @@
       if (img) img.style.transform = `scale(${currentImageScale})`;
     }
 
-    function renderExcelViewer(dataUrl) {
+    function renderExcelInViewer(dataUrl) {
       try {
         const bytes = dataUrlToUint8Array(dataUrl);
         currentWorkbook = XLSX.read(bytes, { type: 'array' });
@@ -940,7 +917,7 @@
         showExcelSheet(0);
       } catch (err) {
         console.error(err);
-        document.getElementById('viewerBody').innerHTML = `<div class="bg-rose-50 text-rose-700 rounded-xl p-4 text-xs font-bold mt-6">تعذر قراءة ملف الإكسل.</div>`;
+        document.getElementById('viewerBody').innerHTML = '<div class="bg-rose-50 text-rose-700 rounded-xl p-4 text-xs font-bold mt-6">تعذر تحليل ملف الإكسل.</div>';
       }
     }
 
@@ -959,21 +936,21 @@
       const body = document.getElementById('viewerBody');
 
       if (!rows.length) {
-        body.innerHTML = `<div class="bg-white rounded-xl p-6 text-xs font-bold text-slate-500 mt-6">هذه الورقة فارغة.</div>`;
+        body.innerHTML = '<div class="bg-white rounded-xl p-6 text-xs font-bold text-slate-500 mt-6">هذه الورقة فارغة.</div>';
         return;
       }
 
       const maxCols = Math.max(...rows.map(r => r.length), 1);
-      let html = `<div class="w-full overflow-auto rounded-xl shadow-lg bg-white"><table id="activeExcelTable" class="excel-table"><tbody>`;
+      let html = '<div class="w-full overflow-auto rounded-xl shadow-lg bg-white"><table id="activeExcelTable" class="excel-table"><tbody>';
       rows.forEach((row, rIdx) => {
-        html += `<tr>`;
+        html += '<tr>';
         for (let c = 0; c < maxCols; c++) {
           const val = row[c] !== undefined ? row[c] : '';
           html += rIdx === 0 ? `<th>${escapeHtml(val)}</th>` : `<td>${escapeHtml(val)}</td>`;
         }
-        html += `</tr>`;
+        html += '</tr>';
       });
-      html += `</tbody></table></div>`;
+      html += '</tbody></table></div>';
       body.innerHTML = html;
       document.getElementById('excelSearchInput').value = '';
     }
@@ -988,42 +965,43 @@
       });
     }
 
-    async function renderPdfViewer(dataUrl) {
+    async function renderPdfInViewer(dataUrl) {
       try {
         const bytes = dataUrlToUint8Array(dataUrl);
         document.getElementById('pdfToolbar').classList.remove('hidden');
         currentPdfScale = window.innerWidth < 640 ? 1.0 : 1.3;
-        currentPdfPage = 1;
         document.getElementById('pdfZoomLabel').textContent = Math.round(currentPdfScale * 100) + '%';
 
         const loadingTask = pdfjsLib.getDocument({ data: bytes });
         currentPdfDoc = await loadingTask.promise;
-        await drawCurrentPdfPage();
+        document.getElementById('pdfPagesCountLabel').textContent = `عدد الصفحات: ${currentPdfDoc.numPages}`;
+        await renderAllPdfPages();
       } catch (err) {
         console.error(err);
-        document.getElementById('viewerBody').innerHTML = `<div class="bg-rose-50 text-rose-700 rounded-xl p-4 text-xs font-bold mt-6">تعذر عرض ملف PDF داخل التطبيق.</div>`;
+        document.getElementById('viewerBody').innerHTML = '<div class="bg-rose-50 text-rose-700 rounded-xl p-4 text-xs font-bold mt-6">تعذر عرض مستند PDF.</div>';
       }
     }
 
-    async function drawCurrentPdfPage() {
+    async function renderAllPdfPages() {
       if (!currentPdfDoc) return;
-      document.getElementById('pdfPageInfo').textContent = `${currentPdfPage} / ${currentPdfDoc.numPages}`;
       const body = document.getElementById('viewerBody');
-      body.innerHTML = `<canvas id="pdfCanvasEl" class="rounded-lg shadow-xl bg-white max-w-full h-auto"></canvas>`;
-      const page = await currentPdfDoc.getPage(currentPdfPage);
-      const viewport = page.getViewport({ scale: currentPdfScale });
-      const canvas = document.getElementById('pdfCanvasEl');
-      canvas.width = viewport.width;
-      canvas.height = viewport.height;
-      await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
-    }
-
-    async function changePdfPage(delta) {
-      if (!currentPdfDoc) return;
-      const next = currentPdfPage + delta;
-      if (next >= 1 && next <= currentPdfDoc.numPages) {
-        currentPdfPage = next;
-        await drawCurrentPdfPage();
+      body.innerHTML = '';
+      for (let pageNum = 1; pageNum <= currentPdfDoc.numPages; pageNum++) {
+        const page = await currentPdfDoc.getPage(pageNum);
+        const viewport = page.getViewport({ scale: currentPdfScale });
+        const wrapper = document.createElement('div');
+        wrapper.className = 'flex flex-col items-center space-y-1 max-w-full';
+        const canvas = document.createElement('canvas');
+        canvas.className = 'rounded-lg shadow-xl bg-white max-w-full h-auto';
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        const label = document.createElement('span');
+        label.className = 'text-[10px] text-slate-400 font-bold';
+        label.textContent = `صفحة ${pageNum} من ${currentPdfDoc.numPages}`;
+        wrapper.appendChild(canvas);
+        wrapper.appendChild(label);
+        body.appendChild(wrapper);
+        await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
       }
     }
 
@@ -1031,7 +1009,7 @@
       if (!currentPdfDoc) return;
       currentPdfScale = Math.min(2.4, Math.max(0.6, +(currentPdfScale + delta).toFixed(1)));
       document.getElementById('pdfZoomLabel').textContent = Math.round(currentPdfScale * 100) + '%';
-      await drawCurrentPdfPage();
+      await renderAllPdfPages();
     }
 
     function closeInAppViewer() {
@@ -1041,6 +1019,7 @@
       document.getElementById('viewerBody').innerHTML = '';
       currentWorkbook = null;
       currentPdfDoc = null;
+      currentViewedFile = null;
     }
 
     // ================== عرض السجلات داخل القسم ==================
@@ -1048,7 +1027,7 @@
       if (!currentSectionId) return;
       const container = document.getElementById('recordsListContainer');
       const query = document.getElementById('sectionSearchInput').value.trim().toLowerCase();
-      const records = getRecordsBySection(currentSectionId).filter(r => {
+      const records = (sectionRecordsMap[currentSectionId] || []).filter(r => {
         if (!query) return true;
         return (r.title && r.title.toLowerCase().includes(query)) ||
                (r.count && r.count.toLowerCase().includes(query)) ||
@@ -1068,28 +1047,23 @@
 
       container.innerHTML = records.map(rec => {
         const atts = Array.isArray(rec.attachments) ? rec.attachments : [];
-        const imgs = atts.filter(a => a.kind === 'image');
-        const docs = atts.filter(a => a.kind !== 'image');
 
-        const imgsHtml = imgs.length ? `
-          <div class="flex flex-wrap gap-2 pt-1.5">
-            ${imgs.map(img => `
-              <button type="button" onclick="openAttachmentInViewer('${rec.id}', '${img.id}')" class="rounded-lg overflow-hidden border border-slate-200 hover:opacity-90">
-                <img src="${img.dataUrl}" alt="${escapeHtml(img.name)}" class="w-16 h-16 object-cover bg-slate-100" />
-              </button>
-            `).join('')}
-          </div>
-        ` : '';
-
-        const docsHtml = docs.length ? `
+        const attsHtml = atts.length ? `
           <div class="flex flex-wrap gap-1.5 pt-1.5">
-            ${docs.map(doc => `
-              <button type="button" onclick="openAttachmentInViewer('${rec.id}', '${doc.id}')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg ${doc.kind === 'excel' ? 'bg-emerald-50 hover:bg-emerald-100 border-emerald-200 text-emerald-800' : 'bg-rose-50 hover:bg-rose-100 border-rose-200 text-rose-800'} border text-[11px] font-bold max-w-full transition">
-                <span>${getKindIcon(doc.kind)}</span>
-                <span class="truncate max-w-[165px]">${escapeHtml(doc.name)}</span>
-                <span class="text-[10px] opacity-75">• عرض</span>
-              </button>
-            `).join('')}
+            ${atts.map(att => {
+              const badgeColor = att.isImage
+                ? 'bg-indigo-50 hover:bg-indigo-100 border-indigo-200 text-indigo-800'
+                : att.type === 'excel'
+                  ? 'bg-emerald-50 hover:bg-emerald-100 border-emerald-200 text-emerald-800'
+                  : 'bg-rose-50 hover:bg-rose-100 border-rose-200 text-rose-800';
+              return `
+                <button type="button" onclick="openAttachmentViewer('${rec.id}', '${att.id}')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg ${badgeColor} border text-[11px] font-bold max-w-full transition">
+                  <span>${getFileIcon(att.type)}</span>
+                  <span class="truncate max-w-[175px]">${escapeHtml(att.name)}</span>
+                  <span class="text-[10px] opacity-75">• فتح</span>
+                </button>
+              `;
+            }).join('')}
           </div>
         ` : '';
 
@@ -1111,8 +1085,7 @@
               ${rec.location ? `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-semibold">📍 ${escapeHtml(rec.location)}</span>` : ''}
             </div>
             ${rec.notes ? `<p class="text-xs text-slate-600 leading-relaxed pt-0.5">${escapeHtml(rec.notes)}</p>` : ''}
-            ${imgsHtml}
-            ${docsHtml}
+            ${attsHtml}
           </div>
         `;
       }).join('');
@@ -1124,7 +1097,8 @@
       document.getElementById('modalTitle').textContent = 'إضافة سجل جديد';
       document.getElementById('editRecordId').value = '';
       document.getElementById('recordForm').reset();
-      pendingAttachments = [];
+      pendingFiles = [];
+      removedFileIds = [];
       renderPendingAttachments();
       const modal = document.getElementById('recordModal');
       modal.classList.remove('hidden');
@@ -1133,7 +1107,7 @@
 
     function editRecord(recordId) {
       if (!isAdmin) return showToast('هذه العملية متاحة للأدمن فقط.', 'error');
-      const rec = allRecords.find(r => r.id === recordId);
+      const rec = (sectionRecordsMap[currentSectionId] || []).find(r => r.id === recordId);
       if (!rec) return;
       document.getElementById('modalTitle').textContent = 'تعديل السجل';
       document.getElementById('editRecordId').value = rec.id;
@@ -1141,7 +1115,8 @@
       document.getElementById('fieldCount').value = rec.count || '';
       document.getElementById('fieldLocation').value = rec.location || '';
       document.getElementById('fieldNotes').value = rec.notes || '';
-      pendingAttachments = Array.isArray(rec.attachments) ? JSON.parse(JSON.stringify(rec.attachments)) : [];
+      pendingFiles = Array.isArray(rec.attachments) ? rec.attachments.map(a => ({ ...a, isNew: false })) : [];
+      removedFileIds = [];
       renderPendingAttachments();
       const modal = document.getElementById('recordModal');
       modal.classList.remove('hidden');
@@ -1159,48 +1134,68 @@
       if (!isAdmin || !currentSectionId) return;
 
       const editId = document.getElementById('editRecordId').value;
-      const existing = editId ? allRecords.find(r => r.id === editId) : null;
-      const now = Date.now();
-      const docId = editId || ('rec_' + now + '_' + Math.random().toString(36).slice(2, 6));
-
-      const recordObj = {
-        id: docId,
-        sectionId: currentSectionId,
-        title: document.getElementById('fieldTitle').value.trim(),
-        count: document.getElementById('fieldCount').value.trim(),
-        location: document.getElementById('fieldLocation').value.trim(),
-        notes: document.getElementById('fieldNotes').value.trim(),
-        attachments: pendingAttachments,
-        createdAt: existing ? (existing.createdAt || now) : now,
-        updatedAt: now
-      };
-
       const submitBtn = document.getElementById('saveRecordSubmitBtn');
       submitBtn.disabled = true;
-      submitBtn.textContent = 'جاري الحفظ...';
+      submitBtn.textContent = 'جاري الرفع والمزامنة...';
 
       try {
-        // الحفظ في IndexedDB أولاً للسرعة
-        await idbPutRecord(recordObj);
-        if (editId) {
-          const idx = allRecords.findIndex(r => r.id === editId);
-          if (idx !== -1) allRecords[idx] = recordObj;
-        } else {
-          allRecords.unshift(recordObj);
+        // 1. رفع الملفات الجديدة إلى Firestore ("east_gaza_files") وتخزينها محلياً في IndexedDB
+        for (const f of pendingFiles) {
+          if (f.isNew && f.dataUrl) {
+            await idbSaveFile({ id: f.id, name: f.name, type: f.type, dataUrl: f.dataUrl }).catch(() => {});
+            await firestoreDb.collection(FILES_COLLECTION).doc(f.id).set({
+              name: f.name,
+              type: f.type,
+              isImage: !!f.isImage,
+              dataUrl: f.dataUrl,
+              uploadedAt: Date.now()
+            });
+          }
         }
 
-        // المزامنة السحابية الفورية مع Firebase
-        if (firestoreDb) {
-          const { id, ...payload } = recordObj;
-          await firestoreDb.collection(FIRESTORE_COLLECTION).doc(docId).set(payload);
+        // 2. حذف الملفات التي أزالها الأدمن أثناء التعديل
+        for (const oldId of removedFileIds) {
+          await idbDeleteFile(oldId).catch(() => {});
+          await firestoreDb.collection(FILES_COLLECTION).doc(oldId).delete().catch(() => {});
         }
+
+        // 3. تجهيز بيانات السجل خفيفة الوزن (Metadata فقط للمرفقات)
+        const attachmentsMeta = pendingFiles.map(f => ({
+          id: f.id,
+          name: f.name,
+          type: f.type,
+          isImage: !!f.isImage
+        }));
+
+        const currentList = [...(sectionRecordsMap[currentSectionId] || [])];
+        const recordObj = {
+          id: editId || ('rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+          title: document.getElementById('fieldTitle').value.trim(),
+          count: document.getElementById('fieldCount').value.trim(),
+          location: document.getElementById('fieldLocation').value.trim(),
+          notes: document.getElementById('fieldNotes').value.trim(),
+          attachments: attachmentsMeta,
+          updatedAt: Date.now()
+        };
+
+        if (editId) {
+          const idx = currentList.findIndex(r => r.id === editId);
+          if (idx !== -1) currentList[idx] = recordObj;
+        } else {
+          currentList.unshift(recordObj);
+        }
+
+        // 4. حفظ مصفوفة القسم في Firestore ("east_gaza_sections")
+        await firestoreDb.collection(SECTIONS_COLLECTION).doc(currentSectionId).set({
+          records: currentList,
+          updatedAt: Date.now()
+        });
 
         closeRecordModal();
-        refreshAllViews();
-        showToast(firestoreDb ? 'تم الحفظ والمزامنة الفورية للجميع بنجاح.' : 'تم الحفظ محلياً بنجاح.', 'success');
+        showToast('تم الحفظ والمزامنة الفورية للجميع بنجاح.', 'success');
       } catch (err) {
-        console.error('Save record error:', err);
-        showToast('تعذرت المزامنة السحابية (تأكد من أن حجم المرفقات أقل من 800 كيلوبايت).', 'error');
+        console.error('Save error:', err);
+        showToast('تعذرت المزامنة السحابية (تحقق من حجم الملفات أو الاتصال).', 'error');
       } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = 'حفظ ونشر';
@@ -1208,57 +1203,31 @@
     }
 
     async function deleteRecord(recordId) {
-      if (!isAdmin) return showToast('هذه العملية متاحة للأدمن فقط.', 'error');
+      if (!isAdmin || !currentSectionId) return;
       const ok = await customConfirm('هل أنت متأكد من حذف هذا السجل نهائياً لدى الجميع؟');
       if (!ok) return;
 
       try {
-        await idbDeleteRecord(recordId);
-        allRecords = allRecords.filter(r => r.id !== recordId);
-        if (firestoreDb) {
-          await firestoreDb.collection(FIRESTORE_COLLECTION).doc(recordId).delete();
+        const currentList = sectionRecordsMap[currentSectionId] || [];
+        const target = currentList.find(r => r.id === recordId);
+
+        if (target && Array.isArray(target.attachments)) {
+          for (const att of target.attachments) {
+            await idbDeleteFile(att.id).catch(() => {});
+            await firestoreDb.collection(FILES_COLLECTION).doc(att.id).delete().catch(() => {});
+          }
         }
-        refreshAllViews();
+
+        const updatedList = currentList.filter(r => r.id !== recordId);
+        await firestoreDb.collection(SECTIONS_COLLECTION).doc(currentSectionId).set({
+          records: updatedList,
+          updatedAt: Date.now()
+        });
+
         showToast('تم حذف السجل بنجاح.', 'info');
       } catch (err) {
         console.error('Delete error:', err);
         showToast('حدث خطأ أثناء الحذف من السحابة.', 'error');
-      }
-    }
-
-    // ================== إعدادات Firebase من واجهة الأدمن ==================
-    function openConfigModal() {
-      if (!isAdmin) return;
-      document.getElementById('firebaseConfigInput').value = localStorage.getItem(FB_CONFIG_KEY) || '';
-      const modal = document.getElementById('configModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeConfigModal() {
-      const modal = document.getElementById('configModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function saveFirebaseConfig() {
-      const raw = document.getElementById('firebaseConfigInput').value.trim();
-      if (!raw) {
-        localStorage.removeItem(FB_CONFIG_KEY);
-        closeConfigModal();
-        initCloudSync();
-        showToast('تم مسح الإعدادات المؤقتة.', 'info');
-        return;
-      }
-      try {
-        const parsed = JSON.parse(raw);
-        if (!parsed.apiKey || !parsed.projectId) throw new Error('Missing fields');
-        localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(parsed));
-        closeConfigModal();
-        initCloudSync();
-        showToast('تم تفعيل التزامن السحابي بنجاح.', 'success');
-      } catch (e) {
-        showToast('تأكد من لصق كائن JSON صحيح يحتوي على apiKey و projectId.', 'error');
       }
     }
 
@@ -1267,7 +1236,7 @@
       if (!currentSectionId) return;
       const sec = SECTIONS.find(s => s.id === currentSectionId);
       const rows = [['القسم', 'الاسم / العنوان', 'العدد / الرقم', 'الموقع / التاريخ', 'ملاحظات', 'عدد المرفقات']];
-      getRecordsBySection(currentSectionId).forEach(r => {
+      (sectionRecordsMap[currentSectionId] || []).forEach(r => {
         rows.push([sec.name, r.title, r.count, r.location, r.notes, (r.attachments || []).length]);
       });
       downloadCSV(rows, `east_gaza_${sec.id}.csv`);
@@ -1276,7 +1245,7 @@
     function exportAllCSV() {
       const rows = [['الترتيب', 'القسم', 'الاسم / العنوان', 'العدد / الرقم', 'الموقع / التاريخ', 'ملاحظات', 'عدد المرفقات']];
       SECTIONS.forEach(sec => {
-        getRecordsBySection(sec.id).forEach(r => {
+        (sectionRecordsMap[sec.id] || []).forEach(r => {
           rows.push([sec.order, sec.name, r.title, r.count, r.location, r.notes, (r.attachments || []).length]);
         });
       });
@@ -1296,21 +1265,11 @@
       return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
-    // ================== التشغيل عند تحميل الصفحة ==================
-    async function bootstrapApp() {
-      updateAdminUI();
-      try {
-        const cached = await idbGetAllRecords();
-        cached.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        allRecords = cached;
-      } catch (e) {
-        console.error('IndexedDB load error:', e);
-      }
-      refreshAllViews();
-      initCloudSync();
-    }
-
-    bootstrapApp();
+    // التشغيل الفوري
+    updateAdminUI();
+    renderSidebar();
+    renderCompactGrid();
+    startRealtimeSync();
   </script>
 </body>
 </html>
