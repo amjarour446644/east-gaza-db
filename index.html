@@ -11,7 +11,6 @@
   <style>
     * { font-family: 'Cairo', sans-serif; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body { background-color: #f3f5f8; color: #1e293b; margin: 0; padding: 0; overflow-x: hidden; }
-    /* شريط التمرير المخصص */
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
@@ -21,11 +20,31 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- القائمة الجانبية المنزلقة (Sidebar Drawer) -->
+  <!-- إشعار عائم (Toast Notification) بدلاً من alert -->
+  <div id="toastContainer" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[100] hidden max-w-[90vw]">
+    <div id="toastBox" class="px-4 py-2.5 rounded-xl shadow-xl text-xs font-bold text-white bg-slate-800 flex items-center gap-2">
+      <span id="toastMessage"></span>
+    </div>
+  </div>
+
+  <!-- نافذة تأكيد مخصصة بدلاً من confirm -->
+  <div id="confirmModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-[1px] z-[90] hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-xs p-4 shadow-2xl space-y-3 text-center">
+      <div class="w-10 h-10 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mx-auto text-lg font-bold">!</div>
+      <h3 class="font-extrabold text-sm text-slate-800">تأكيد الإجراء</h3>
+      <p id="confirmMessage" class="text-xs text-slate-600 leading-relaxed"></p>
+      <div class="flex justify-center gap-2 pt-1">
+        <button id="confirmCancelBtn" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">إلغاء</button>
+        <button id="confirmOkBtn" class="flex-1 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- خلفية القائمة الجانبية -->
   <div id="drawerOverlay" onclick="toggleDrawer(false)" class="fixed inset-0 bg-slate-900/60 backdrop-blur-[1px] z-40 hidden opacity-0 transition-opacity duration-200"></div>
 
+  <!-- القائمة الجانبية المنزلقة (Sidebar Drawer) -->
   <aside id="sidebarDrawer" class="fixed top-0 right-0 h-full w-72 max-w-[82vw] bg-[#0f172a] text-white z-50 transform translate-x-full drawer-transition flex flex-col shadow-2xl">
-    <!-- رأس القائمة الجانبية -->
     <div class="p-4 border-b border-slate-800 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
         <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center shadow-lg shadow-blue-600/30">
@@ -45,7 +64,6 @@
       </button>
     </div>
 
-    <!-- زر العودة للوحة التحكم الرئيسية -->
     <div class="p-3">
       <button onclick="showDashboard(); toggleDrawer(false);" class="w-full py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-blue-600/20">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -60,10 +78,7 @@
 
     <div class="px-4 py-1 text-[11px] font-bold text-slate-400 tracking-wide">أقسام القاعدة (12)</div>
 
-    <!-- قائمة الأقسام الـ 12 -->
-    <nav id="sidebarNavList" class="flex-1 overflow-y-auto px-3 pb-6 space-y-1">
-      <!-- تُملأ تلقائياً عبر JavaScript -->
-    </nav>
+    <nav id="sidebarNavList" class="flex-1 overflow-y-auto px-3 pb-6 space-y-1"></nav>
   </aside>
 
   <!-- الشريط العلوي (غير مثبت - يتحرك مع السحب للأعلى والأسفل) -->
@@ -82,9 +97,9 @@
       </div>
 
       <div class="flex items-center gap-1.5">
-        <span id="syncBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+        <span id="syncBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span id="syncText">متصل</span>
+          <span id="syncText">محلي</span>
         </span>
         <button onclick="openConfigModal()" title="إعدادات السحابة" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs">
           ⚙️
@@ -99,9 +114,8 @@
     <!-- عرض لوحة التحكم الرئيسية -->
     <div id="dashboardView" class="space-y-3">
 
-      <!-- الإطار الرئيسي العلوي المطابق للصورة المرفقة -->
+      <!-- البانر العلوي وشريط لوحة تحكم مدير المنطقة مباشرة أسفله -->
       <section class="bg-white rounded-2xl border border-slate-200/90 p-2.5 shadow-sm space-y-2.5">
-        <!-- البانر الكحلي العلوي -->
         <div class="bg-[#13315c] text-white rounded-xl py-3.5 px-4 text-center shadow-sm">
           <div class="flex justify-center mb-1.5">
             <svg class="w-6 h-6 text-blue-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -114,53 +128,6 @@
           <p class="text-[11px] text-blue-200/90 font-medium mt-0.5" dir="ltr">East Gaza Area – Information System • Centralized Database</p>
         </div>
 
-        <!-- الشبكة الثنائية المدمجة (4 بطاقات رئيسية كما في الصورة) -->
-        <div class="grid grid-cols-2 gap-2">
-          <!-- 1. المراكز والمدارس -->
-          <button onclick="openSection('centers')" class="card-press bg-[#f2f6fa] hover:bg-[#e8eff7] border border-slate-200/70 rounded-xl p-2.5 text-center flex flex-col items-center justify-center transition">
-            <svg class="w-5 h-5 text-[#2563eb] mb-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01M9 18v.01"></path>
-            </svg>
-            <span class="font-extrabold text-xs sm:text-sm text-slate-800">المراكز والمدارس</span>
-            <span class="text-[10px] text-slate-500 leading-snug mt-0.5">الأسماء، المواقع، أعداد الطلاب، بيانات المراكز</span>
-          </button>
-
-          <!-- 2. الموظفون والإدارات -->
-          <button onclick="openSection('employees')" class="card-press bg-[#f2f6fa] hover:bg-[#e8eff7] border border-slate-200/70 rounded-xl p-2.5 text-center flex flex-col items-center justify-center transition">
-            <svg class="w-5 h-5 text-[#2563eb] mb-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-              <circle cx="9" cy="7" r="4"></circle>
-              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-            </svg>
-            <span class="font-extrabold text-xs sm:text-sm text-slate-800">الموظفون والإدارات</span>
-            <span class="text-[10px] text-slate-500 leading-snug mt-0.5">الأسماء، التوزيع، البيانات الإدارية</span>
-          </button>
-
-          <!-- 3. الإحصائيات -->
-          <button onclick="openSection('attendance')" class="card-press bg-[#f2f6fa] hover:bg-[#e8eff7] border border-slate-200/70 rounded-xl p-2.5 text-center flex flex-col items-center justify-center transition">
-            <svg class="w-5 h-5 text-[#2563eb] mb-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 14l4-4 4 4 5-5"></path>
-            </svg>
-            <span class="font-extrabold text-xs sm:text-sm text-slate-800">الإحصائيات</span>
-            <span class="text-[10px] text-slate-500 leading-snug mt-0.5">أعداد الطلاب، الحضور، المؤشرات والتقارير</span>
-          </button>
-
-          <!-- 4. الإنجازات والأنشطة -->
-          <button onclick="openSection('updates')" class="card-press bg-[#f2f6fa] hover:bg-[#e8eff7] border border-slate-200/70 rounded-xl p-2.5 text-center flex flex-col items-center justify-center transition">
-            <svg class="w-5 h-5 text-[#2563eb] mb-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <rect x="4" y="3" width="16" height="18" rx="2"></rect>
-              <path stroke-linecap="round" d="M8 8h8M8 12h8M8 16h5"></path>
-            </svg>
-            <span class="font-extrabold text-xs sm:text-sm text-slate-800">الإنجازات والأنشطة</span>
-            <span class="text-[10px] text-slate-500 leading-snug mt-0.5">المبادرات، الإنجازات، التقارير والمستجدات</span>
-          </button>
-        </div>
-
-        <!-- سهم الإشارة لأسفل -->
-        <div class="flex justify-center text-slate-500 text-xs leading-none py-0.5">↓</div>
-
-        <!-- شريط لوحة تحكم مدير المنطقة باللون الأخضر الفاتح -->
         <div class="bg-[#e3f2e8] border border-[#c6e4d0] rounded-xl py-2.5 px-3 text-center">
           <div class="flex items-center justify-center gap-1.5">
             <span class="font-extrabold text-xs sm:text-sm text-[#14532d]">لوحة تحكم مدير المنطقة</span>
@@ -168,26 +135,23 @@
           <p class="text-[10px] sm:text-[11px] text-[#166534] font-semibold mt-0.5">
             بحث – استعراض – إحصائيات – تقارير – تحديثات مباشرة
           </p>
-          <!-- شريط بحث سريع داخل لوحة المدير -->
           <div class="mt-2 relative max-w-md mx-auto">
             <input id="globalSearchInput" oninput="filterDashboardCards(this.value)" type="text" placeholder="ابحث باسم القسم أو السجل..." class="w-full bg-white/95 border border-[#b7dec4] rounded-lg py-1.5 px-3 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
         </div>
       </section>
 
-      <!-- عنوان شبكة الأقسام الـ 12 المدمجة -->
+      <!-- عنوان شبكة الأقسام الـ 12 -->
       <div class="flex items-center justify-between px-1">
         <h3 class="text-xs font-extrabold text-slate-700">أقسام قاعدة البيانات (12 قسماً)</h3>
         <button onclick="exportAllCSV()" class="text-[11px] font-bold text-blue-600 hover:underline">تصدير شامل (CSV)</button>
       </div>
 
-      <!-- شبكة الأقسام الـ 12 المدمجة (بطاقتان في كل صف لتقليل المساحة) -->
-      <section id="compactSectionsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 pb-6">
-        <!-- تُبنى تلقائياً بالترتيب المحدد من 1 إلى 12 -->
-      </section>
+      <!-- شبكة البطاقات المدمجة (عمودين في الجوال لتقليل المساحة) -->
+      <section id="compactSectionsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 pb-6"></section>
     </div>
 
-    <!-- عرض تفاصيل القسم المختار (إضافة / بحث / عرض / حذف / تصدير) -->
+    <!-- عرض تفاصيل القسم المختار -->
     <div id="sectionDetailView" class="hidden space-y-3 pb-8">
       <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
@@ -206,7 +170,6 @@
         </button>
       </div>
 
-      <!-- بحث داخل القسم + تصدير -->
       <div class="flex gap-2">
         <input id="sectionSearchInput" oninput="renderSectionRecords()" type="text" placeholder="بحث داخل هذا القسم..." class="flex-1 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
         <button onclick="exportCurrentSectionCSV()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold whitespace-nowrap">
@@ -214,17 +177,14 @@
         </button>
       </div>
 
-      <!-- قائمة السجلات -->
-      <div id="recordsListContainer" class="space-y-2">
-        <!-- تُملأ بالسجلات -->
-      </div>
+      <div id="recordsListContainer" class="space-y-2"></div>
     </div>
 
   </main>
 
-  <!-- نافذة إضافة / تعديل سجل -->
-  <div id="recordModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-[1px] z-50 hidden items-center justify-center p-3">
-    <div class="bg-white rounded-2xl w-full max-w-md p-4 shadow-2xl space-y-3">
+  <!-- نافذة إضافة / تعديل سجل مع إرفاق الملفات -->
+  <div id="recordModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-[1px] z-50 hidden items-center justify-center p-3 overflow-y-auto">
+    <div class="bg-white rounded-2xl w-full max-w-md p-4 shadow-2xl space-y-3 my-auto">
       <div class="flex items-center justify-between border-b border-slate-100 pb-2">
         <h3 id="modalTitle" class="font-extrabold text-sm text-slate-800">إضافة سجل جديد</h3>
         <button onclick="closeRecordModal()" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 text-xs font-bold">✕</button>
@@ -247,13 +207,36 @@
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">تفاصيل وملاحظات إضافية</label>
-          <textarea id="fieldNotes" rows="3" placeholder="أدخل أي بيانات تفصيلية أخرى هنا..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+          <textarea id="fieldNotes" rows="2" placeholder="أدخل أي بيانات تفصيلية أخرى هنا..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
         </div>
-        <div class="flex justify-end gap-2 pt-2">
+
+        <!-- قسم إرفاق الملفات (Excel / PDF / صور) -->
+        <div class="border border-dashed border-slate-300 rounded-xl p-2.5 bg-slate-50/80 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-slate-700">📎 مرفقات (إكسل، PDF، صور)</label>
+            <label for="fileAttachmentInput" class="cursor-pointer px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold">
+              + اختيار ملفات
+            </label>
+            <input id="fileAttachmentInput" type="file" multiple accept=".xlsx,.xls,.csv,.pdf,image/*" onchange="handleFileSelect(event)" class="hidden" />
+          </div>
+          <p class="text-[10px] text-slate-500">يدعم ملفات Excel و PDF والصور مع ضغط تلقائي للصور.</p>
+          <div id="pendingAttachmentsList" class="space-y-1.5 max-h-32 overflow-y-auto"></div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-1">
           <button type="button" onclick="closeRecordModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">إلغاء</button>
           <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold">حفظ البيانات</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- نافذة معاينة الصور المكبرة -->
+  <div id="imagePreviewModal" onclick="closeImagePreview()" class="fixed inset-0 bg-black/85 z-50 hidden items-center justify-center p-3">
+    <div class="relative max-w-2xl w-full flex flex-col items-center" onclick="event.stopPropagation()">
+      <button onclick="closeImagePreview()" class="self-end mb-2 px-3 py-1 rounded-lg bg-white/20 text-white text-xs font-bold">✕ إغلاق</button>
+      <img id="previewImgElement" src="" alt="معاينة" class="max-h-[78vh] w-auto rounded-xl shadow-2xl object-contain bg-white" />
+      <a id="previewDownloadBtn" href="#" download class="mt-3 px-4 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold">تحميل الصورة</a>
     </div>
   </div>
 
@@ -265,11 +248,11 @@
         <button onclick="closeConfigModal()" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 text-xs font-bold">✕</button>
       </div>
       <p class="text-[11px] text-slate-600 leading-relaxed">
-        ألصق كائن إعدادات <code class="bg-slate-100 px-1 rounded">firebaseConfig</code> الخاص بمشروع <strong>Schools</strong> لمزامنة البيانات فوراً بين جميع الهواتف والأجهزة:
+        ألصق كائن إعدادات <code class="bg-slate-100 px-1 rounded">firebaseConfig</code> الخاص بمشروع <strong>Schools</strong> لمزامنة البيانات فوراً بين جميع الأجهزة:
       </p>
       <textarea id="firebaseConfigInput" rows="6" dir="ltr" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "storageBucket": "...", "messagingSenderId": "...", "appId": "..."}' class="w-full border border-slate-300 rounded-xl p-2.5 text-[11px] font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
       <div class="flex justify-between items-center pt-1">
-        <button onclick="resetDemoData()" class="text-[11px] text-rose-600 font-bold hover:underline">استعادة بيانات تجريبية</button>
+        <button onclick="requestResetDemoData()" class="text-[11px] text-rose-600 font-bold hover:underline">استعادة بيانات تجريبية</button>
         <div class="flex gap-2">
           <button onclick="closeConfigModal()" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">إغلاق</button>
           <button onclick="saveFirebaseConfig()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">حفظ وتفعيل</button>
@@ -278,25 +261,25 @@
     </div>
   </div>
 
-  <!-- Firebase SDK (Compat للعمل المباشر داخل ملف HTML واحد) -->
+  <!-- Firebase SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
   <script>
-    // تعريف الأقسام الـ 12 بالترتيب المطلوب تماماً
+    // تعريف الأقسام الـ 12 بالترتيب المحدد
     const SECTIONS = [
-      { id: 'buildings',      order: 1,  name: 'المباني',                        unit: 'مبنى',   color: 'blue',    icon: '🏢', desc: 'سجل المباني والمنشآت' },
-      { id: 'centers',        order: 2,  name: 'المراكز',                        unit: 'مركز',   color: 'indigo',  icon: '🏫', desc: 'المراكز التعليمية والمدارس' },
-      { id: 'classrooms',     order: 3,  name: 'المساحات التعليمية (الغرف الصفية)', unit: 'غرفة',   color: 'sky',     icon: '🚪', desc: 'الفصول والقاعات الدراسية' },
-      { id: 'attendance',     order: 4,  name: 'تقارير الحضور اليومي',           unit: 'تقرير',  color: 'amber',   icon: '📋', desc: 'رصد الحضور والغياب اليومي' },
-      { id: 'students',       order: 5,  name: 'الطلاب المسجلين',                unit: 'طالب',   color: 'violet',  icon: '🎓', desc: 'بيانات وأعداد الطلبة' },
-      { id: 'classes',        order: 6,  name: 'الشُعب',                         unit: 'شعبة',   color: 'emerald', icon: '📚', desc: 'توزيع الشُعب والمراحل' },
-      { id: 'employees',      order: 7,  name: 'الموظفين',                       unit: 'موظف',   color: 'cyan',    icon: '👥', desc: 'الكادر الإداري والتعليمي' },
-      { id: 'unemployment',   order: 8,  name: 'البطالة',                        unit: 'مستفيد', color: 'orange',  icon: '👷', desc: 'عقود البطالة والتشغيل المؤقت' },
-      { id: 'biscuit',        order: 9,  name: 'تقارير البسكوت',                 unit: 'تقرير',  color: 'yellow',  icon: '🍪', desc: 'توزيع التغذية والبسكوت' },
-      { id: 'distribution',   order: 10, name: 'كل تقارير التوزيع',              unit: 'تقرير',  color: 'pink',    icon: '📦', desc: 'سجل التوزيعات الشامل' },
-      { id: 'emails',         order: 11, name: 'الإيميلات',                      unit: 'إيميل',  color: 'teal',    icon: '✉️', desc: 'دليل البريد الإلكتروني الرسمي' },
-      { id: 'updates',        order: 12, name: 'المستجدات',                      unit: 'تحديث',  color: 'rose',    icon: '📢', desc: 'آخر الأخبار والتعميمات' }
+      { id: 'buildings',      order: 1,  name: 'المباني',                             unit: 'مبنى',   color: 'blue',    icon: '🏢', desc: 'سجل المباني والمنشآت' },
+      { id: 'centers',        order: 2,  name: 'المراكز',                             unit: 'مركز',   color: 'indigo',  icon: '🏫', desc: 'المراكز التعليمية والمدارس' },
+      { id: 'classrooms',     order: 3,  name: 'المساحات التعليمية (الغرف الصفية)',     unit: 'غرفة',   color: 'sky',     icon: '🚪', desc: 'الفصول والقاعات الدراسية' },
+      { id: 'attendance',     order: 4,  name: 'تقارير الحضور اليومي',                 unit: 'تقرير',  color: 'amber',   icon: '📋', desc: 'رصد الحضور والغياب اليومي' },
+      { id: 'students',       order: 5,  name: 'الطلاب المسجلين',                      unit: 'طالب',   color: 'violet',  icon: '🎓', desc: 'بيانات وأعداد الطلبة' },
+      { id: 'classes',        order: 6,  name: 'الشُعب',                              unit: 'شعبة',   color: 'emerald', icon: '📚', desc: 'توزيع الشُعب والمراحل' },
+      { id: 'employees',      order: 7,  name: 'الموظفين',                            unit: 'موظف',   color: 'cyan',    icon: '👥', desc: 'الكادر الإداري والتعليمي' },
+      { id: 'unemployment',   order: 8,  name: 'البطالة',                             unit: 'مستفيد', color: 'orange',  icon: '👷', desc: 'عقود البطالة والتشغيل المؤقت' },
+      { id: 'biscuit',        order: 9,  name: 'تقارير البسكوت',                      unit: 'تقرير',  color: 'yellow',  icon: '🍪', desc: 'توزيع التغذية والبسكوت' },
+      { id: 'distribution',   order: 10, name: 'كل تقارير التوزيع',                   unit: 'تقرير',  color: 'pink',    icon: '📦', desc: 'سجل التوزيعات الشامل' },
+      { id: 'emails',         order: 11, name: 'الإيميلات',                           unit: 'إيميل',  color: 'teal',    icon: '✉️', desc: 'دليل البريد الإلكتروني الرسمي' },
+      { id: 'updates',        order: 12, name: 'المستجدات',                           unit: 'تحديث',  color: 'rose',    icon: '📢', desc: 'آخر الأخبار والتعميمات' }
     ];
 
     const COLOR_MAP = {
@@ -319,58 +302,68 @@
 
     let dbRecords = {};
     let currentSectionId = null;
+    let pendingAttachments = [];
     let firestoreDb = null;
     let unsubscribeFirestore = null;
+    let toastTimer = null;
 
-    // بيانات ابتدائية للتجربة عند الفتح لأول مرة
     const INITIAL_DEMO_DATA = {
-      buildings: [
-        { id: 'b1', title: 'مبنى مدرسة الشجاعية الأساسية', count: '3 طوابق', location: 'حي الشجاعية', notes: 'مبنى رئيسي يضم 18 غرفة صفية' }
-      ],
-      centers: [
-        { id: 'c1', title: 'مركز شرق غزة التعليمي الرئيسي', count: '620 طالب', location: 'منطقة شرق غزة', notes: 'فترتان صباحية ومسائية' }
-      ],
-      classrooms: [
-        { id: 'cl1', title: 'قاعات الجناح الشرقي (1 - 12)', count: '12 غرفة', location: 'مركز شرق غزة', notes: 'مجهزة بالكامل' }
-      ],
-      attendance: [
-        { id: 'a1', title: 'تقرير الحضور اليومي - الخميس', count: '94% حضور', location: '2026-12-03', notes: 'حضور منتظم للطلبة والكادر' }
-      ],
-      students: [
-        { id: 's1', title: 'كشف طلاب المرحلة الأساسية', count: '620 طالب', location: 'شرق غزة', notes: 'محدث للعام الدراسي الحالي' }
-      ],
-      classes: [
-        { id: 'sc1', title: 'شُعب الصفوف من الأول للسادس', count: '16 شعبة', location: 'الفترة الصباحية', notes: 'متوسط 38 طالب للشعبة' }
-      ],
-      employees: [
-        { id: 'e1', title: 'الهيئة التدريسية والإدارية', count: '28 موظف', location: 'منطقة شرق غزة', notes: 'معلمون وإداريون وأذنة' }
-      ],
-      unemployment: [
-        { id: 'u1', title: 'كشف مستفيدي عقود البطالة', count: '14 مستفيد', location: 'منطقة شرق غزة', notes: 'دعم مساند للعملية التعليمية' }
-      ],
-      biscuit: [
-        { id: 'bi1', title: 'تقرير توزيع البسكوت الأسبوعي', count: '600 وجبة', location: '2026-12-03', notes: 'تم التسليم لجميع الشُعب' }
-      ],
-      distribution: [
-        { id: 'd1', title: 'توزيع القرطاسية والحقائب', count: '580 حقيبة', location: 'مخازن شرق غزة', notes: 'تم التوثيق بالكشوفات' }
-      ],
-      emails: [
-        { id: 'em1', title: 'البريد الرسمي لإدارة شرق غزة', count: 'نشط', location: 'eastgaza.edu@gmail.com', notes: 'للمراسلات الإدارية والتقارير' }
-      ],
-      updates: [
-        { id: 'up1', title: 'تحديث قاعدة البيانات المركزية', count: 'تعميم 1', location: '2026-12-03', notes: 'اعتماد هيكلية الأقسام الـ 12 لمنطقة شرق غزة' }
-      ]
+      buildings: [{ id: 'b1', title: 'مبنى مدرسة الشجاعية الأساسية', count: '3 طوابق', location: 'حي الشجاعية', notes: 'مبنى رئيسي يضم 18 غرفة صفية', attachments: [] }],
+      centers: [{ id: 'c1', title: 'مركز شرق غزة التعليمي الرئيسي', count: '620 طالب', location: 'منطقة شرق غزة', notes: 'فترتان صباحية ومسائية', attachments: [] }],
+      classrooms: [{ id: 'cl1', title: 'قاعات الجناح الشرقي (1 - 12)', count: '12 غرفة', location: 'مركز شرق غزة', notes: 'مجهزة بالكامل', attachments: [] }],
+      attendance: [{ id: 'a1', title: 'تقرير الحضور اليومي - الخميس', count: '94% حضور', location: '2026-12-03', notes: 'حضور منتظم للطلبة والكادر', attachments: [] }],
+      students: [{ id: 's1', title: 'كشف طلاب المرحلة الأساسية', count: '620 طالب', location: 'شرق غزة', notes: 'محدث للعام الدراسي الحالي', attachments: [] }],
+      classes: [{ id: 'sc1', title: 'شُعب الصفوف من الأول للسادس', count: '16 شعبة', location: 'الفترة الصباحية', notes: 'متوسط 38 طالب للشعبة', attachments: [] }],
+      employees: [{ id: 'e1', title: 'الهيئة التدريسية والإدارية', count: '28 موظف', location: 'منطقة شرق غزة', notes: 'معلمون وإداريون وأذنة', attachments: [] }],
+      unemployment: [{ id: 'u1', title: 'كشف مستفيدي عقود البطالة', count: '14 مستفيد', location: 'منطقة شرق غزة', notes: 'دعم مساند للعملية التعليمية', attachments: [] }],
+      biscuit: [{ id: 'bi1', title: 'تقرير توزيع البسكوت الأسبوعي', count: '600 وجبة', location: '2026-12-03', notes: 'تم التسليم لجميع الشُعب', attachments: [] }],
+      distribution: [{ id: 'd1', title: 'توزيع القرطاسية والحقائب', count: '580 حقيبة', location: 'مخازن شرق غزة', notes: 'تم التوثيق بالكشوفات', attachments: [] }],
+      emails: [{ id: 'em1', title: 'البريد الرسمي لإدارة شرق غزة', count: 'نشط', location: 'eastgaza.edu@gmail.com', notes: 'للمراسلات الإدارية والتقارير', attachments: [] }],
+      updates: [{ id: 'up1', title: 'تحديث قاعدة البيانات المركزية', count: 'تعميم 1', location: '2026-12-03', notes: 'اعتماد هيكلية الأقسام الـ 12 لمنطقة شرق غزة', attachments: [] }]
     };
 
-    // تهيئة البيانات
+    // إشعارات مخصصة
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const box = document.getElementById('toastBox');
+      const msgEl = document.getElementById('toastMessage');
+      msgEl.textContent = message;
+      box.className = 'px-4 py-2.5 rounded-xl shadow-xl text-xs font-bold text-white flex items-center gap-2 ' +
+        (type === 'error' ? 'bg-rose-600' : type === 'success' ? 'bg-emerald-600' : 'bg-slate-800');
+      container.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => container.classList.add('hidden'), 3200);
+    }
+
+    // نافذة تأكيد مخصصة
+    function customConfirm(message) {
+      return new Promise(resolve => {
+        const modal = document.getElementById('confirmModal');
+        document.getElementById('confirmMessage').textContent = message;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+
+        const okBtn = document.getElementById('confirmOkBtn');
+        const cancelBtn = document.getElementById('confirmCancelBtn');
+
+        const cleanup = (result) => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          okBtn.onclick = null;
+          cancelBtn.onclick = null;
+          resolve(result);
+        };
+
+        okBtn.onclick = () => cleanup(true);
+        cancelBtn.onclick = () => cleanup(false);
+      });
+    }
+
     function loadLocalData() {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
-        try {
-          dbRecords = JSON.parse(saved);
-        } catch (e) {
-          dbRecords = JSON.parse(JSON.stringify(INITIAL_DEMO_DATA));
-        }
+        try { dbRecords = JSON.parse(saved); }
+        catch (e) { dbRecords = JSON.parse(JSON.stringify(INITIAL_DEMO_DATA)); }
       } else {
         dbRecords = JSON.parse(JSON.stringify(INITIAL_DEMO_DATA));
         saveLocalData();
@@ -381,10 +374,13 @@
     }
 
     function saveLocalData() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(dbRecords));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(dbRecords));
+      } catch (e) {
+        showToast('مساحة التخزين المحلي ممتلئة بسبب حجم الملفات المرفقة.', 'error');
+      }
     }
 
-    // تهيئة Firebase إذا تم إدخال الإعدادات
     function initFirebaseIfConfigured() {
       const savedCfg = localStorage.getItem(FB_CONFIG_KEY);
       if (!savedCfg) {
@@ -393,9 +389,7 @@
       }
       try {
         const configObj = JSON.parse(savedCfg);
-        if (!firebase.apps.length) {
-          firebase.initializeApp(configObj);
-        }
+        if (!firebase.apps.length) firebase.initializeApp(configObj);
         firestoreDb = firebase.firestore();
         updateSyncStatus('سحابي متزامن', true);
 
@@ -403,9 +397,7 @@
         unsubscribeFirestore = firestoreDb.collection('east_gaza_sections').onSnapshot(snapshot => {
           snapshot.forEach(doc => {
             const data = doc.data();
-            if (data && Array.isArray(data.records)) {
-              dbRecords[doc.id] = data.records;
-            }
+            if (data && Array.isArray(data.records)) dbRecords[doc.id] = data.records;
           });
           saveLocalData();
           renderSidebar();
@@ -425,11 +417,9 @@
       const badge = document.getElementById('syncBadge');
       const text = document.getElementById('syncText');
       text.textContent = label;
-      if (isCloud) {
-        badge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
-      } else {
-        badge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200';
-      }
+      badge.className = isCloud
+        ? 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200'
+        : 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200';
     }
 
     async function syncSectionToCloud(sectionId) {
@@ -442,11 +432,11 @@
           });
         } catch (e) {
           console.error('Cloud sync failed:', e);
+          showToast('تم الحفظ محلياً، لكن تعذرت المزامنة السحابية.', 'error');
         }
       }
     }
 
-    // التحكم بالقائمة الجانبية
     function toggleDrawer(open) {
       const drawer = document.getElementById('sidebarDrawer');
       const overlay = document.getElementById('drawerOverlay');
@@ -461,7 +451,6 @@
       }
     }
 
-    // بناء القائمة الجانبية
     function renderSidebar() {
       const nav = document.getElementById('sidebarNavList');
       nav.innerHTML = SECTIONS.map(sec => {
@@ -479,7 +468,6 @@
       }).join('');
     }
 
-    // بناء شبكة البطاقات المدمجة (12 قسم)
     function renderCompactGrid(filterText = '') {
       const grid = document.getElementById('compactSectionsGrid');
       const query = filterText.trim().toLowerCase();
@@ -516,11 +504,8 @@
       }).join('');
     }
 
-    function filterDashboardCards(val) {
-      renderCompactGrid(val);
-    }
+    function filterDashboardCards(val) { renderCompactGrid(val); }
 
-    // التنقل بين الرئيسية وتفاصيل القسم
     function showDashboard() {
       currentSectionId = null;
       document.getElementById('sectionDetailView').classList.add('hidden');
@@ -545,7 +530,126 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // عرض السجلات داخل القسم
+    // معالجة المرفقات (إكسل / PDF / صور)
+    async function handleFileSelect(event) {
+      const files = Array.from(event.target.files || []);
+      for (const file of files) {
+        if (file.size > 2.5 * 1024 * 1024 && !file.type.startsWith('image/')) {
+          showToast(`الملف "${file.name}" أكبر من 2.5 ميجابايت.`, 'error');
+          continue;
+        }
+        try {
+          const dataUrl = file.type.startsWith('image/')
+            ? await compressImage(file)
+            : await readFileAsDataURL(file);
+
+          pendingAttachments.push({
+            id: 'att_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            name: file.name,
+            type: file.type || getFileCategoryByName(file.name),
+            data: dataUrl
+          });
+        } catch (err) {
+          console.error('File read error:', err);
+          showToast('حدث خطأ أثناء قراءة الملف.', 'error');
+        }
+      }
+      event.target.value = '';
+      renderPendingAttachments();
+    }
+
+    function readFileAsDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function compressImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 1000;
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.72));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function getFileCategoryByName(name = '') {
+      const lower = name.toLowerCase();
+      if (lower.endsWith('.pdf')) return 'application/pdf';
+      if (lower.endsWith('.xlsx') || lower.endsWith('.xls') || lower.endsWith('.csv')) return 'excel';
+      return 'file';
+    }
+
+    function getAttachmentIcon(att) {
+      const name = (att.name || '').toLowerCase();
+      if ((att.type && att.type.startsWith('image/')) || name.match(/\.(jpg|jpeg|png|gif|webp)$/)) return '🖼️';
+      if (name.endsWith('.pdf') || att.type === 'application/pdf') return '📄';
+      if (name.match(/\.(xlsx|xls|csv)$/) || att.type === 'excel') return '📊';
+      return '📎';
+    }
+
+    function isImageAttachment(att) {
+      return (att.type && att.type.startsWith('image/')) || (att.data && att.data.startsWith('data:image/'));
+    }
+
+    function renderPendingAttachments() {
+      const box = document.getElementById('pendingAttachmentsList');
+      if (!pendingAttachments.length) {
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = pendingAttachments.map((att, idx) => `
+        <div class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-[11px]">
+          <div class="flex items-center gap-1.5 truncate">
+            <span>${getAttachmentIcon(att)}</span>
+            <span class="truncate font-semibold text-slate-700">${escapeHtml(att.name)}</span>
+          </div>
+          <button type="button" onclick="removePendingAttachment(${idx})" class="text-rose-500 font-bold px-1.5">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function removePendingAttachment(idx) {
+      pendingAttachments.splice(idx, 1);
+      renderPendingAttachments();
+    }
+
+    function openImagePreview(dataUrl, fileName) {
+      document.getElementById('previewImgElement').src = dataUrl;
+      const dl = document.getElementById('previewDownloadBtn');
+      dl.href = dataUrl;
+      dl.download = fileName || 'image.jpg';
+      const modal = document.getElementById('imagePreviewModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeImagePreview() {
+      const modal = document.getElementById('imagePreviewModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
     function renderSectionRecords() {
       if (!currentSectionId) return;
       const container = document.getElementById('recordsListContainer');
@@ -568,29 +672,57 @@
         return;
       }
 
-      container.innerHTML = records.map(rec => `
-        <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-xs space-y-1.5">
-          <div class="flex items-start justify-between gap-2">
-            <h4 class="font-extrabold text-xs sm:text-sm text-slate-800">${escapeHtml(rec.title)}</h4>
-            <div class="flex items-center gap-1 shrink-0">
-              <button onclick="editRecord('${rec.id}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">تعديل</button>
-              <button onclick="deleteRecord('${rec.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold">حذف</button>
+      container.innerHTML = records.map(rec => {
+        const atts = Array.isArray(rec.attachments) ? rec.attachments : [];
+        const imgs = atts.filter(isImageAttachment);
+        const docs = atts.filter(a => !isImageAttachment(a));
+
+        const imgsHtml = imgs.length ? `
+          <div class="flex flex-wrap gap-2 pt-1.5">
+            ${imgs.map(img => `
+              <img src="${img.data}" alt="${escapeHtml(img.name)}" onclick="openImagePreview('${img.data}', '${escapeHtml(img.name)}')" class="w-16 h-16 object-cover rounded-lg border border-slate-200 cursor-pointer hover:opacity-90" />
+            `).join('')}
+          </div>
+        ` : '';
+
+        const docsHtml = docs.length ? `
+          <div class="flex flex-wrap gap-1.5 pt-1.5">
+            ${docs.map(doc => `
+              <a href="${doc.data}" download="${escapeHtml(doc.name)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[11px] font-bold max-w-full">
+                <span>${getAttachmentIcon(doc)}</span>
+                <span class="truncate max-w-[180px]">${escapeHtml(doc.name)}</span>
+              </a>
+            `).join('')}
+          </div>
+        ` : '';
+
+        return `
+          <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-xs space-y-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <h4 class="font-extrabold text-xs sm:text-sm text-slate-800">${escapeHtml(rec.title)}</h4>
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="editRecord('${rec.id}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">تعديل</button>
+                <button onclick="deleteRecord('${rec.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold">حذف</button>
+              </div>
             </div>
+            <div class="flex flex-wrap gap-1.5 text-[11px]">
+              ${rec.count ? `<span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 font-bold">📊 ${escapeHtml(rec.count)}</span>` : ''}
+              ${rec.location ? `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-semibold">📍 ${escapeHtml(rec.location)}</span>` : ''}
+            </div>
+            ${rec.notes ? `<p class="text-xs text-slate-600 leading-relaxed pt-0.5">${escapeHtml(rec.notes)}</p>` : ''}
+            ${imgsHtml}
+            ${docsHtml}
           </div>
-          <div class="flex flex-wrap gap-1.5 text-[11px]">
-            ${rec.count ? `<span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 font-bold">📊 ${escapeHtml(rec.count)}</span>` : ''}
-            ${rec.location ? `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-semibold">📍 ${escapeHtml(rec.location)}</span>` : ''}
-          </div>
-          ${rec.notes ? `<p class="text-xs text-slate-600 leading-relaxed pt-0.5">${escapeHtml(rec.notes)}</p>` : ''}
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
-    // إدارة نافذة الإضافة والتعديل
     function openAddRecordModal() {
       document.getElementById('modalTitle').textContent = 'إضافة سجل جديد';
       document.getElementById('editRecordId').value = '';
       document.getElementById('recordForm').reset();
+      pendingAttachments = [];
+      renderPendingAttachments();
       const modal = document.getElementById('recordModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -605,6 +737,8 @@
       document.getElementById('fieldCount').value = rec.count || '';
       document.getElementById('fieldLocation').value = rec.location || '';
       document.getElementById('fieldNotes').value = rec.notes || '';
+      pendingAttachments = Array.isArray(rec.attachments) ? JSON.parse(JSON.stringify(rec.attachments)) : [];
+      renderPendingAttachments();
       const modal = document.getElementById('recordModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -626,7 +760,8 @@
         title: document.getElementById('fieldTitle').value.trim(),
         count: document.getElementById('fieldCount').value.trim(),
         location: document.getElementById('fieldLocation').value.trim(),
-        notes: document.getElementById('fieldNotes').value.trim()
+        notes: document.getElementById('fieldNotes').value.trim(),
+        attachments: pendingAttachments
       };
 
       if (!Array.isArray(dbRecords[currentSectionId])) dbRecords[currentSectionId] = [];
@@ -643,18 +778,20 @@
       renderSidebar();
       renderCompactGrid();
       await syncSectionToCloud(currentSectionId);
+      showToast('تم حفظ السجل بنجاح.', 'success');
     }
 
     async function deleteRecord(recordId) {
-      if (!confirm('هل أنت متأكد من حذف هذا السجل؟')) return;
+      const ok = await customConfirm('هل أنت متأكد من حذف هذا السجل نهائياً؟');
+      if (!ok) return;
       dbRecords[currentSectionId] = (dbRecords[currentSectionId] || []).filter(r => r.id !== recordId);
       renderSectionRecords();
       renderSidebar();
       renderCompactGrid();
       await syncSectionToCloud(currentSectionId);
+      showToast('تم حذف السجل.', 'info');
     }
 
-    // إعدادات Firebase
     function openConfigModal() {
       document.getElementById('firebaseConfigInput').value = localStorage.getItem(FB_CONFIG_KEY) || '';
       const modal = document.getElementById('configModal');
@@ -673,7 +810,8 @@
       if (!raw) {
         localStorage.removeItem(FB_CONFIG_KEY);
         closeConfigModal();
-        location.reload();
+        updateSyncStatus('محلي (جاهز للسحابة)', false);
+        showToast('تم إلغاء الربط السحابي.', 'info');
         return;
       }
       try {
@@ -681,38 +819,39 @@
         localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(parsed));
         closeConfigModal();
         initFirebaseIfConfigured();
-        alert('تم حفظ إعدادات السحابة وتفعيل المزامنة بنجاح.');
+        showToast('تم حفظ إعدادات السحابة وتفعيل المزامنة بنجاح.', 'success');
       } catch (e) {
-        alert('تأكد من لصق كائن JSON صحيح (يبدأ بـ { وينتهي بـ }).');
+        showToast('تأكد من لصق كائن JSON صحيح (يبدأ بـ { وينتهي بـ }).', 'error');
       }
     }
 
-    function resetDemoData() {
-      if (!confirm('سيتم استعادة البيانات التجريبية الافتراضية، هل تريد المتابعة؟')) return;
+    async function requestResetDemoData() {
+      const ok = await customConfirm('سيتم استعادة البيانات التجريبية الافتراضية، هل تريد المتابعة؟');
+      if (!ok) return;
       dbRecords = JSON.parse(JSON.stringify(INITIAL_DEMO_DATA));
       saveLocalData();
       renderSidebar();
       renderCompactGrid();
       if (currentSectionId) renderSectionRecords();
       closeConfigModal();
+      showToast('تمت استعادة البيانات التجريبية.', 'success');
     }
 
-    // التصدير إلى CSV
     function exportCurrentSectionCSV() {
       if (!currentSectionId) return;
       const sec = SECTIONS.find(s => s.id === currentSectionId);
-      const rows = [['القسم', 'الاسم / العنوان', 'العدد / الرقم', 'الموقع / التاريخ', 'ملاحظات']];
+      const rows = [['القسم', 'الاسم / العنوان', 'العدد / الرقم', 'الموقع / التاريخ', 'ملاحظات', 'عدد المرفقات']];
       (dbRecords[currentSectionId] || []).forEach(r => {
-        rows.push([sec.name, r.title, r.count, r.location, r.notes]);
+        rows.push([sec.name, r.title, r.count, r.location, r.notes, (r.attachments || []).length]);
       });
       downloadCSV(rows, `east_gaza_${sec.id}.csv`);
     }
 
     function exportAllCSV() {
-      const rows = [['الترتيب', 'القسم', 'الاسم / العنوان', 'العدد / الرقم', 'الموقع / التاريخ', 'ملاحظات']];
+      const rows = [['الترتيب', 'القسم', 'الاسم / العنوان', 'العدد / الرقم', 'الموقع / التاريخ', 'ملاحظات', 'عدد المرفقات']];
       SECTIONS.forEach(sec => {
         (dbRecords[sec.id] || []).forEach(r => {
-          rows.push([sec.order, sec.name, r.title, r.count, r.location, r.notes]);
+          rows.push([sec.order, sec.name, r.title, r.count, r.location, r.notes, (r.attachments || []).length]);
         });
       });
       downloadCSV(rows, 'east_gaza_full_database.csv');
@@ -731,7 +870,6 @@
       return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
-    // التشغيل عند تحميل الصفحة
     loadLocalData();
     renderSidebar();
     renderCompactGrid();
