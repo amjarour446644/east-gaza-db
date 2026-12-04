@@ -4,68 +4,54 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#13315c" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>منطقة شرق غزة - نظام إدارة قاعدة البيانات</title>
-
-  <!-- Inline PWA Manifest for Standalone Offline Opening -->
-  <link rel="manifest" href='data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22%D9%85%D9%86%D8%B7%D9%82%D8%A9%20%D8%B4%D8%B1%D9%82%20%D8%BA%D8%B2%D8%A9%22%2C%22short_name%22%3A%22%D8%B4%D8%B1%D9%82%20%D8%BA%D8%B2%D8%A9%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22dir%22%3A%22rtl%22%2C%22lang%22%3A%22ar%22%2C%22background_color%22%3A%22%23f3f5f8%22%2C%22theme_color%22%3A%22%2313315c%22%7D' />
-
-  <!-- Tailwind CSS -->
+  <title>منطقة شرق غزة - نظام إدارة قاعدة البيانات الموحدة</title>
   <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Cairo Font -->
+  <!-- مكتبات عرض ملفات Excel و PDF داخل التطبيق -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-
-  <!-- SheetJS for In-App Excel Viewing -->
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-
   <style>
     * { font-family: 'Cairo', sans-serif; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body { background-color: #f3f5f8; color: #1e293b; margin: 0; padding: 0; overflow-x: hidden; }
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
-    .drawer-transition { transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1); }
-    .card-press:active { transform: scale(0.98); }
-
-    /* Excel Viewer Table Styling */
-    .excel-table { border-collapse: collapse; width: 100%; font-size: 12px; background: #fff; }
-    .excel-table th, .excel-table td { border: 1px solid #cbd5e1; padding: 7px 10px; text-align: right; white-space: nowrap; }
-    .excel-table tr:first-child th, .excel-table tr:first-child td {
-      background: #13315c; color: #fff; font-weight: 700; position: sticky; top: 0; z-index: 2;
-    }
-    .excel-table tr:nth-child(even) td { background: #f8fafc; }
+    .drawer-transition { transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
+    .card-press:active { transform: scale(0.96); }
+    .excel-table-wrap table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .excel-table-wrap th, .excel-table-wrap td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: right; white-space: nowrap; }
+    .excel-table-wrap th { background: #13315c; font-weight: 800; color: #ffffff; position: sticky; top: 0; z-index: 2; }
+    .excel-table-wrap tr:nth-child(even) { background: #f8fafc; }
+    #cropCanvas { touch-action: none; max-width: 100%; max-height: 55vh; display: block; margin: 0 auto; border-radius: 10px; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Toast Notification -->
-  <div id="toastContainer" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[120] hidden max-w-[92vw]">
-    <div id="toastBox" class="px-4 py-2.5 rounded-xl shadow-xl text-xs font-bold text-white bg-slate-800 flex items-center gap-2">
+  <!-- إشعار منبثق (Toast) بدلاً من alert -->
+  <div id="toastBanner" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-[120] hidden max-w-[92vw]">
+    <div id="toastBox" class="px-4 py-2.5 rounded-xl shadow-2xl text-xs font-extrabold text-white bg-slate-800 flex items-center gap-2">
       <span id="toastMessage"></span>
     </div>
   </div>
 
-  <!-- Custom Confirm Modal -->
-  <div id="confirmModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-[1px] z-[110] hidden items-center justify-center p-4">
+  <!-- مربع حوار تأكيد مخصص بدلاً من confirm -->
+  <div id="customConfirmModal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-[1px] z-[115] hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl w-full max-w-xs p-4 shadow-2xl space-y-3 text-center">
-      <div class="w-10 h-10 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mx-auto text-lg font-bold">!</div>
+      <div class="w-10 h-10 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mx-auto text-lg font-extrabold">!</div>
       <h3 class="font-extrabold text-sm text-slate-800">تأكيد الإجراء</h3>
-      <p id="confirmMessage" class="text-xs text-slate-600 leading-relaxed"></p>
-      <div class="flex justify-center gap-2 pt-1">
-        <button id="confirmCancelBtn" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">إلغاء</button>
-        <button id="confirmOkBtn" class="flex-1 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">تأكيد</button>
+      <p id="customConfirmText" class="text-xs text-slate-600 leading-relaxed whitespace-pre-line"></p>
+      <div class="flex gap-2 pt-1">
+        <button id="customConfirmCancel" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">إلغاء</button>
+        <button id="customConfirmOk" class="flex-1 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold">تأكيد</button>
       </div>
     </div>
   </div>
 
-  <!-- Drawer Backdrop -->
-  <div id="drawerOverlay" onclick="toggleDrawer(false)" class="fixed inset-0 bg-slate-900/60 backdrop-blur-[1px] z-40 hidden opacity-0 transition-opacity duration-200"></div>
+  <!-- القائمة الجانبية المنزلقة (Drawer) -->
+  <div id="drawerOverlay" onclick="closeTopLayer()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-[1px] z-40 hidden opacity-0 transition-opacity duration-200"></div>
 
-  <!-- Slide-out Right Drawer (Sidebar) -->
   <aside id="sidebarDrawer" class="fixed top-0 right-0 h-full w-72 max-w-[82vw] bg-[#0f172a] text-white z-50 transform translate-x-full drawer-transition flex flex-col shadow-2xl">
     <div class="p-4 border-b border-slate-800 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
@@ -77,83 +63,64 @@
           </svg>
         </div>
         <div>
-          <h2 class="font-extrabold text-sm leading-tight text-white">منطقة شرق غزة</h2>
+          <h2 class="font-extrabold text-base leading-tight text-white">منطقة شرق غزة</h2>
           <p class="text-[11px] text-slate-400">قاعدة البيانات المركزية</p>
         </div>
       </div>
-      <button onclick="toggleDrawer(false)" class="w-8 h-8 rounded-lg bg-slate-800/80 hover:bg-slate-700 flex items-center justify-center text-slate-300">✕</button>
+      <button onclick="closeTopLayer()" class="w-8 h-8 rounded-lg bg-slate-800/80 hover:bg-slate-700 flex items-center justify-center text-slate-300">✕</button>
     </div>
 
     <div class="p-3">
-      <button onclick="showDashboard(); toggleDrawer(false);" class="w-full py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-blue-600/20">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <rect x="3" y="3" width="7" height="7" rx="1"></rect>
-          <rect x="14" y="3" width="7" height="7" rx="1"></rect>
-          <rect x="14" y="14" width="7" height="7" rx="1"></rect>
-          <rect x="3" y="14" width="7" height="7" rx="1"></rect>
-        </svg>
+      <button onclick="navigateToDashboard()" class="w-full py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md">
+        <span>🏠</span>
         <span>لوحة التحكم الرئيسية</span>
       </button>
     </div>
 
-    <div class="px-4 py-1 text-[11px] font-bold text-slate-400 tracking-wide flex items-center justify-between">
-      <span>أقسام القاعدة (12)</span>
-      <span id="sidebarSwIndicator" class="text-[10px] text-slate-400"></span>
-    </div>
+    <div class="px-4 py-1 text-[11px] font-bold text-slate-400">أقسام القاعدة (12)</div>
     <nav id="sidebarNavList" class="flex-1 overflow-y-auto px-3 pb-6 space-y-1"></nav>
   </aside>
 
-  <!-- Non-Sticky Top Header (Scrolls naturally with the page) -->
+  <!-- الشريط العلوي غير المثبت (يتحرك مع السحب لتوفير مساحة الشاشة) -->
   <header class="w-full bg-white border-b border-slate-200 px-3 py-2.5">
     <div class="max-w-3xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2 min-w-0">
-        <button onclick="toggleDrawer(true)" aria-label="القائمة" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition shrink-0">
+      <div class="flex items-center gap-2">
+        <button onclick="openDrawer()" aria-label="القائمة" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
           </svg>
         </button>
-        <div class="min-w-0">
-          <h1 class="text-sm sm:text-base font-extrabold text-slate-800 leading-tight truncate">منطقة شرق غزة</h1>
-          <p class="text-[10px] sm:text-[11px] text-slate-500 truncate">نظام إدارة قاعدة البيانات الموحدة</p>
+        <div>
+          <h1 class="text-sm sm:text-base font-extrabold text-slate-800 leading-tight">منطقة شرق غزة</h1>
+          <p class="text-[10px] text-slate-500">نظام إدارة قاعدة البيانات الموحدة</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 flex-wrap">
-        <!-- Live Sync Status Badge -->
-        <span id="syncBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-          <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span id="syncText">سحابي متزامن ✓</span>
-        </span>
-
-        <!-- Admin Login/Logout Button -->
-        <button id="adminToggleBtn" onclick="handleAdminButtonClick()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
-          <span id="adminBtnIcon">🔒</span>
-          <span id="adminBtnText">دخول الأدمن</span>
+      <div class="flex items-center gap-1.5">
+        <button id="adminToggleBtn" onclick="handleAdminAuthClick()" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-300">
+          🔒 دخول الأدمن
         </button>
-
-        <!-- Settings Button -->
-        <button onclick="openSettingsModal()" aria-label="الإعدادات" title="الإعدادات وحالة الأوفلاين" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-sm transition">
+        <span id="syncBadge" class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span id="syncText">متزامن للجميع</span>
+        </span>
+        <button onclick="openSettingsModal()" title="الإعدادات" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs">
           ⚙️
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Main Content -->
+  <!-- المحتوى الرئيسي -->
   <main class="flex-1 w-full max-w-3xl mx-auto px-3 py-3 space-y-3">
 
-    <!-- Admin Active Banner -->
-    <div id="modeStatusBar" class="hidden rounded-xl px-3 py-2 text-[11px] font-bold flex items-center justify-between gap-2 bg-emerald-50 text-emerald-800 border border-emerald-200">
-      <span>🔓 وضع الأدمن مفعّل — يمكنك الإضافة والتعديل والحذف أونلاين أو أوفلاين.</span>
-      <span id="offlineCapableTag" class="text-[10px] bg-white px-2 py-0.5 rounded-md border border-emerald-200 shrink-0"></span>
-    </div>
+    <!-- ==================== 1. لوحة التحكم الرئيسية ==================== -->
+    <div id="dashboardView" class="space-y-3 pb-14">
 
-    <!-- Main Dashboard View -->
-    <div id="dashboardView" class="space-y-3">
       <section class="bg-white rounded-2xl border border-slate-200/90 p-2.5 shadow-sm space-y-2.5">
-        <!-- Dark Navy Banner (#13315c) -->
+        <!-- البانر الكحلي العلوي -->
         <div class="bg-[#13315c] text-white rounded-xl py-3.5 px-4 text-center shadow-sm">
-          <div class="flex justify-center mb-1.5">
+          <div class="flex justify-center mb-1">
             <svg class="w-6 h-6 text-blue-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
               <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
@@ -161,249 +128,409 @@
             </svg>
           </div>
           <h2 class="text-sm sm:text-base font-extrabold tracking-wide">منطقة شرق غزة – نظام المعلومات</h2>
-          <p class="text-[11px] text-blue-200/90 font-medium mt-0.5" dir="ltr">East Gaza Area – Information System • Centralized Database</p>
+          <p class="text-[10px] text-blue-200/90 font-medium mt-0.5" dir="ltr">East Gaza Area – Information System • Offline & Cloud Sync</p>
         </div>
 
-        <!-- Soft Green Control Bar (#e3f2e8) Directly Below Navy Banner -->
-        <div class="bg-[#e3f2e8] border border-[#c6e4d0] rounded-xl py-2.5 px-3 text-center">
-          <span class="font-extrabold text-xs sm:text-sm text-[#14532d]">لوحة تحكم مدير المنطقة</span>
-          <p class="text-[10px] sm:text-[11px] text-[#166534] font-semibold mt-0.5">
-            بحث – استعراض – إحصائيات – تقارير – تحديثات مباشرة
-          </p>
-          <div class="mt-2 relative max-w-md mx-auto">
-            <input id="globalSearchInput" oninput="filterDashboardCards(this.value)" type="text" placeholder="ابحث باسم القسم أو السجل..." class="w-full bg-white/95 border border-[#b7dec4] rounded-lg py-1.5 px-3 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <!-- لوحة تحكم مدير المنطقة -->
+        <div class="bg-[#e3f2e8] border border-[#c6e4d0] rounded-xl p-2.5 space-y-2">
+          <div class="text-center">
+            <h3 class="font-extrabold text-xs sm:text-sm text-[#14532d]">لوحة تحكم مدير المنطقة</h3>
+            <p class="text-[10px] text-[#166534] font-semibold">بحث – استعراض – إحصائيات – تقارير – تحديثات مباشرة</p>
+          </div>
+
+          <!-- شريط البحث العام -->
+          <div class="max-w-md mx-auto">
+            <input id="globalSearchInput" oninput="renderCompactGrid(this.value)" type="text" placeholder="ابحث باسم القسم أو السجل أو الملف أو الرابط..." class="w-full bg-white/95 border border-[#b7dec4] rounded-lg py-1.5 px-3 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+
+          <!-- بطاقة النسخة الاحتياطية (تظهر للأدمن فقط عند تسجيل الدخول) -->
+          <div id="dashboardAdminBackupBox" class="hidden bg-white/95 border border-[#b7dec4] rounded-xl p-2 space-y-1.5">
+            <div class="flex items-center justify-between px-1">
+              <span class="text-[11px] font-extrabold text-[#14532d]">💾 نسخة احتياطية (صلاحيات الأدمن)</span>
+              <span class="text-[10px] text-emerald-700 font-semibold">حفظ واستعادة شاملة</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="requireAdminThen(openBackupExportModal)" class="card-press bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg py-1.5 px-2 text-[11px] font-extrabold flex items-center justify-center gap-1 shadow-xs">
+                <span>⬇️</span>
+                <span>نسخة احتياطية</span>
+              </button>
+              <button onclick="requireAdminThen(triggerBackupRestorePicker)" class="card-press bg-slate-800 hover:bg-slate-700 text-white rounded-lg py-1.5 px-2 text-[11px] font-extrabold flex items-center justify-center gap-1 shadow-xs">
+                <span>⬆️</span>
+                <span>استعادة النسخة</span>
+              </button>
+            </div>
+            <input id="restoreBackupFileInput" type="file" accept=".json,application/json" onchange="handleRestoreBackupFile(event)" class="hidden" />
           </div>
         </div>
       </section>
 
-      <!-- Sections Header + Full CSV Export -->
+      <!-- رأس شبكة الأقسام الـ 12 -->
       <div class="flex items-center justify-between px-1">
         <h3 class="text-xs font-extrabold text-slate-700">أقسام قاعدة البيانات (12 قسماً)</h3>
         <button onclick="exportAllCSV()" class="text-[11px] font-bold text-blue-600 hover:underline">تصدير شامل (CSV)</button>
       </div>
 
-      <!-- Compact 2-Column Mobile Grid of 12 Sections -->
-      <section id="compactSectionsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 pb-6"></section>
+      <!-- شبكة الأقسام الـ 12 المدمجة -->
+      <section id="compactSectionsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></section>
     </div>
 
-    <!-- Section Detail View -->
-    <div id="sectionDetailView" class="hidden space-y-3 pb-8">
+    <!-- ==================== 2. عرض تفاصيل القسم المختار ==================== -->
+    <div id="sectionDetailView" class="hidden space-y-2.5 pb-14">
+      <!-- شريط عنوان القسم -->
       <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
-          <button onclick="showDashboard()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1 shrink-0">
+          <button onclick="closeTopLayer()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1 shrink-0">
             <span>→</span>
             <span>رجوع</span>
           </button>
           <div class="min-w-0">
             <h2 id="detailSectionTitle" class="text-sm sm:text-base font-extrabold text-slate-800 truncate">اسم القسم</h2>
-            <p id="detailSectionSubtitle" class="text-[11px] text-slate-500 truncate">إدارة السجلات والبيانات</p>
+            <p id="detailSectionSubtitle" class="text-[11px] text-slate-500 truncate">إدارة السجلات والملفات والروابط</p>
           </div>
         </div>
-        <!-- Add Record Button (Admin Only) -->
-        <button id="addRecordBtn" onclick="openAddRecordModal()" class="hidden px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-sm items-center gap-1 shrink-0">
-          <span>+</span>
-          <span>إضافة سجل</span>
-        </button>
-      </div>
-
-      <div class="flex gap-2">
-        <input id="sectionSearchInput" oninput="renderSectionRecords()" type="text" placeholder="بحث داخل هذا القسم..." class="flex-1 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
-        <button onclick="exportCurrentSectionCSV()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold whitespace-nowrap">
+        <button onclick="exportCurrentSectionCSV()" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-extrabold shrink-0">
           تصدير CSV
         </button>
       </div>
 
-      <div id="recordsListContainer" class="space-y-2"></div>
+      <!-- بحث داخل القسم -->
+      <div>
+        <input id="sectionSearchInput" oninput="renderSectionRecords()" type="text" placeholder="بحث داخل هذا القسم بالاسم أو التفاصيل أو اسم الملف..." class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      </div>
+
+      <!-- قائمة السجلات والملفات والصور والروابط -->
+      <div id="recordsListContainer" class="space-y-2.5"></div>
+
+      <!-- شريط أدوات الأدمن المصغّر في أسفل كل قسم من الأقسام الـ 12 (يظهر للأدمن فقط) -->
+      <div id="sectionAdminBottomBar" class="hidden pt-2">
+        <div class="bg-white/95 border border-slate-200 rounded-xl p-1.5 shadow-sm">
+          <div class="grid grid-cols-5 gap-1.5">
+            <!-- 1. سجل -->
+            <button onclick="requireAdminThen(openTextRecordModal)" class="card-press bg-blue-600 hover:bg-blue-500 text-white rounded-lg py-1.5 px-1 flex flex-col items-center justify-center leading-tight">
+              <span class="text-sm">📝</span>
+              <span class="text-[10px] font-extrabold mt-0.5">سجل</span>
+            </button>
+
+            <!-- 2. ملف -->
+            <button onclick="requireAdminThen(openAddFileModal)" class="card-press bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg py-1.5 px-1 flex flex-col items-center justify-center leading-tight">
+              <span class="text-sm">📁</span>
+              <span class="text-[10px] font-extrabold mt-0.5">ملف</span>
+            </button>
+
+            <!-- 3. صورة -->
+            <button onclick="requireAdminThen(openPhotoSourceModal)" class="card-press bg-teal-600 hover:bg-teal-500 text-white rounded-lg py-1.5 px-1 flex flex-col items-center justify-center leading-tight">
+              <span class="text-sm">📷</span>
+              <span class="text-[10px] font-extrabold mt-0.5">صورة</span>
+            </button>
+
+            <!-- 4. رابط -->
+            <button onclick="requireAdminThen(openAddLinkModal)" class="card-press bg-amber-600 hover:bg-amber-500 text-white rounded-lg py-1.5 px-1 flex flex-col items-center justify-center leading-tight">
+              <span class="text-sm">🔗</span>
+              <span class="text-[10px] font-extrabold mt-0.5">رابط</span>
+            </button>
+
+            <!-- 5. ذكية -->
+            <button onclick="requireAdminThen(openSmartAIModal)" class="card-press bg-purple-700 hover:bg-purple-600 text-white rounded-lg py-1.5 px-1 flex flex-col items-center justify-center leading-tight">
+              <span class="text-sm">✨</span>
+              <span class="text-[10px] font-extrabold mt-0.5">ذكية</span>
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
 
   </main>
 
-  <!-- Admin Login Modal -->
-  <div id="adminLoginModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-[1px] z-[90] hidden items-center justify-center p-4">
+  <!-- ==================== النوافذ المنبثقة (Modals) ==================== -->
+
+  <!-- 0. نافذة تسجيل دخول الأدمن -->
+  <div id="adminLoginModal" class="fixed inset-0 bg-slate-900/65 z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl w-full max-w-xs p-4 shadow-2xl space-y-3">
       <div class="flex items-center justify-between border-b border-slate-100 pb-2">
         <h3 class="font-extrabold text-sm text-slate-800">🔒 تسجيل دخول الأدمن</h3>
-        <button onclick="closeAdminLoginModal()" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 text-xs font-bold">✕</button>
+        <button onclick="closeTopLayer()" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold">✕</button>
       </div>
       <form onsubmit="submitAdminLogin(event)" class="space-y-3">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">كلمة مرور الأدمن</label>
-          <input id="adminPasswordInput" type="password" required placeholder="أدخل كلمة المرور..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          <p id="adminLoginError" class="hidden text-[11px] text-rose-600 font-bold mt-1">كلمة المرور غير صحيحة.</p>
+          <label class="block text-xs font-bold text-slate-700 mb-1">كلمة مرور الأدمن:</label>
+          <input id="adminLoginPasswordInput" type="password" required placeholder="أدخل كلمة المرور..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <p id="adminLoginErrorMsg" class="hidden text-[11px] font-bold text-rose-600 mt-1">كلمة المرور غير صحيحة.</p>
         </div>
         <div class="flex justify-end gap-2">
-          <button type="button" onclick="closeAdminLoginModal()" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">إلغاء</button>
-          <button type="submit" class="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold">دخول</button>
+          <button type="button" onclick="closeTopLayer()" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">إلغاء</button>
+          <button type="submit" class="px-4 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-extrabold">دخول</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Settings & Offline Status Modal -->
-  <div id="settingsModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-[1px] z-[95] hidden items-center justify-center p-3 overflow-y-auto">
+  <!-- 1. نافذة إضافة / تعديل سجل نصي -->
+  <div id="textRecordModal" class="fixed inset-0 bg-slate-900/65 z-50 hidden items-center justify-center p-3 overflow-y-auto">
     <div class="bg-white rounded-2xl w-full max-w-md p-4 shadow-2xl space-y-3 my-auto">
       <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-        <h3 class="font-extrabold text-sm text-slate-800">⚙️ إعدادات المزامنة ووضع الأوفلاين</h3>
-        <button onclick="closeSettingsModal()" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 text-xs font-bold">✕</button>
+        <h3 id="textModalTitle" class="font-extrabold text-sm text-slate-800">📝 إضافة سجل جديد</h3>
+        <button onclick="closeTopLayer()" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold">✕</button>
       </div>
-
-      <!-- Offline App Cache Status -->
-      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-extrabold text-slate-700">حالة الفتح بدون إنترنت (Service Worker)</span>
-          <span id="swStatusBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">جاري الفحص...</span>
-        </div>
-        <p class="text-[11px] text-slate-600 leading-relaxed">
-          يتم تخزين جميع السجلات والملفات محلياً في قاعدة بيانات الجهاز (<code class="bg-slate-200 px-1 rounded">EastGazaOfflineDB</code>) ومزامنتها تلقائياً مع السحابة فور توفر الإنترنت.
-        </p>
-      </div>
-
-      <!-- Pending Offline Operations Info -->
-      <div class="p-3 rounded-xl bg-blue-50/60 border border-blue-200 flex items-center justify-between">
-        <div>
-          <p class="text-xs font-extrabold text-slate-800">السجلات المخزنة محلياً</p>
-          <p id="localStatsSummary" class="text-[11px] text-slate-600">0 سجل محفوظ على الجهاز</p>
-        </div>
-        <button onclick="forceManualSync()" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold">
-          مزامنة الآن ↻
-        </button>
-      </div>
-
-      <!-- Admin Password Customization (Visible when Admin is logged in) -->
-      <div id="adminPasswordSettingsBox" class="hidden p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2">
-        <label class="block text-xs font-extrabold text-emerald-900">تغيير كلمة مرور الأدمن على هذا الجهاز</label>
-        <div class="flex gap-2">
-          <input id="newAdminPassInput" type="text" placeholder="كلمة المرور الجديدة..." class="flex-1 bg-white border border-emerald-300 rounded-xl px-3 py-1.5 text-xs" />
-          <button onclick="updateCustomAdminPassword()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">حفظ</button>
-        </div>
-      </div>
-
-      <!-- Optional Firebase Config Override -->
-      <details class="border border-slate-200 rounded-xl p-2.5">
-        <summary class="text-xs font-bold text-slate-700 cursor-pointer">إعدادات Firebase المتقدمة (مربوطة تلقائياً ✓)</summary>
-        <div class="mt-2 space-y-2">
-          <textarea id="firebaseConfigInput" rows="4" dir="ltr" placeholder='{"apiKey":"...","projectId":"..."}' class="w-full border border-slate-300 rounded-xl p-2 text-[11px] font-mono"></textarea>
-          <div class="flex justify-end gap-2">
-            <button onclick="resetFirebaseConfigOverride()" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">استعادة الافتراضي</button>
-            <button onclick="saveFirebaseConfigOverride()" class="px-3 py-1 rounded-lg bg-slate-800 text-white text-[11px] font-bold">تطبيق وإعادة تحميل</button>
-          </div>
-        </div>
-      </details>
-    </div>
-  </div>
-
-  <!-- Add / Edit Record Modal (Admin Only) -->
-  <div id="recordModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-[1px] z-50 hidden items-center justify-center p-3 overflow-y-auto">
-    <div class="bg-white rounded-2xl w-full max-w-md p-4 shadow-2xl space-y-3 my-auto">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-        <h3 id="modalTitle" class="font-extrabold text-sm text-slate-800">إضافة سجل جديد</h3>
-        <button onclick="closeRecordModal()" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 text-xs font-bold">✕</button>
-      </div>
-      <form id="recordForm" onsubmit="saveRecord(event)" class="space-y-2.5">
+      <form onsubmit="saveTextRecord(event)" class="space-y-2.5">
         <input type="hidden" id="editRecordId" />
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">الاسم / العنوان الرئيسي *</label>
-          <input id="fieldTitle" required type="text" placeholder="مثال: مدرسة الفارابي / تقرير حضور..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <input id="fieldTitle" required type="text" placeholder="أدخل العنوان أو الاسم..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">العدد / الكمية / الرقم</label>
-            <input id="fieldCount" type="text" placeholder="مثال: 450 طالب أو رقم الهاتف" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <input id="fieldCount" type="text" placeholder="مثال: 450" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">الموقع / المركز / التاريخ</label>
-            <input id="fieldLocation" type="text" placeholder="مثال: الشجاعية / 2026-12-04" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <input id="fieldLocation" type="text" placeholder="مثال: 2026-12-04" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">تفاصيل وملاحظات إضافية</label>
-          <textarea id="fieldNotes" rows="2" placeholder="أدخل أي بيانات تفصيلية أخرى هنا..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+          <label class="block text-xs font-bold text-slate-700 mb-1">التفاصيل والمحتوى المُفرّغ</label>
+          <textarea id="fieldNotes" rows="4" placeholder="تفاصيل السجل أو النص المستخرج..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
         </div>
-
-        <!-- Attachments Upload Section (Excel / PDF / Images) -->
-        <div class="border border-dashed border-blue-300 rounded-xl p-2.5 bg-blue-50/40 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <label class="text-[11px] font-bold text-slate-700">📎 مرفقات (إكسل، PDF، صور)</label>
-            <label for="fileAttachmentInput" class="cursor-pointer shrink-0 px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold">
-              + اختيار ملفات
-            </label>
-            <input id="fileAttachmentInput" type="file" multiple accept=".xlsx,.xls,.csv,.pdf,image/*" onchange="handleFileSelect(event)" class="hidden" />
-          </div>
-          <p class="text-[10px] text-slate-500">تُحفظ الملفات محلياً للفتح أوفلاين وتُقسم تلقائياً للمزامنة السحابية للجميع.</p>
-          <div id="pendingAttachmentsList" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
-        </div>
-
         <div class="flex justify-end gap-2 pt-1">
-          <button type="button" onclick="closeRecordModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">إلغاء</button>
-          <button id="saveRecordSubmitBtn" type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold">حفظ ومزامنة</button>
+          <button type="button" onclick="closeTopLayer()" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">إلغاء</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold">حفظ في القاعدة</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Built-In Fullscreen Viewer Modal -->
-  <div id="viewerModal" class="fixed inset-0 bg-slate-900/95 z-[80] hidden flex-col">
-    <div class="bg-[#0f172a] text-white px-3 py-2.5 border-b border-slate-700 flex items-center justify-between gap-2 shrink-0">
-      <div class="flex items-center gap-2 min-w-0">
-        <span id="viewerIcon" class="text-base">📄</span>
-        <div class="min-w-0">
-          <h3 id="viewerTitle" class="text-xs sm:text-sm font-extrabold truncate">عارض الملفات المدمج</h3>
-          <p id="viewerMeta" class="text-[10px] text-slate-400 truncate"></p>
+  <!-- 2. نافذة إضافة ملف (Excel / PDF / Word / تقرير) -->
+  <div id="addFileModal" class="fixed inset-0 bg-slate-900/65 z-50 hidden items-center justify-center p-3">
+    <div class="bg-white rounded-2xl w-full max-w-md p-4 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+        <h3 class="font-extrabold text-sm text-indigo-800">📁 إضافة ملف وحفظه داخل التطبيق</h3>
+        <button onclick="closeTopLayer()" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold">✕</button>
+      </div>
+      <form onsubmit="saveUploadedFileRecord(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">عنوان الملف / التقرير *</label>
+          <input id="fileRecordTitle" required type="text" placeholder="مثال: كشف توزيع البسكوت - ديسمبر" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
         </div>
-      </div>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button id="viewerDownloadCopyBtn" onclick="downloadViewedFileCopy()" class="hidden px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold">
-          تنزيل نسخة
-        </button>
-        <button onclick="closeViewerModal()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">
-          ✕ إغلاق
-        </button>
-      </div>
+        <div class="border-2 border-dashed border-indigo-300 bg-indigo-50/50 rounded-xl p-4 text-center space-y-2">
+          <p class="text-xs font-bold text-indigo-900">اختر ملف Excel أو PDF أو Word أو أي تقرير</p>
+          <p class="text-[10px] text-slate-500">يُحفظ الملف كاملاً داخل التطبيق ويُفتح مباشرة دون نقلك لصفحة خارجية</p>
+          <label for="directFileInput" class="inline-block cursor-pointer px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold shadow-xs">
+            📂 استعراض واختيار الملف
+          </label>
+          <input id="directFileInput" type="file" required accept=".xlsx,.xls,.csv,.pdf,.doc,.docx,.txt,image/*,*/*" onchange="previewSelectedFileName(this)" class="hidden" />
+          <p id="selectedFileNameBadge" class="text-[11px] font-bold text-emerald-700 hidden"></p>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">ملاحظات (اختياري)</label>
+          <input id="fileRecordNotes" type="text" placeholder="أي وصف إضافي للملف..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeTopLayer()" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">إلغاء</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">حفظ الملف</button>
+        </div>
+      </form>
     </div>
-
-    <!-- Excel Toolbar -->
-    <div id="excelToolbar" class="hidden bg-slate-100 border-b border-slate-200 px-3 py-2 space-y-2 shrink-0">
-      <div class="flex items-center justify-between gap-2">
-        <div id="excelSheetTabs" class="flex gap-1.5 overflow-x-auto pb-0.5"></div>
-        <span id="excelRowCountBadge" class="text-[11px] font-extrabold text-slate-600 shrink-0">0 صف</span>
-      </div>
-      <input id="excelSearchInput" oninput="filterExcelTable(this.value)" type="text" placeholder="ابحث داخل جدول الإكسل..." class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
-    </div>
-
-    <!-- PDF Toolbar -->
-    <div id="pdfToolbar" class="hidden bg-slate-800 text-white border-b border-slate-700 px-3 py-2 flex items-center justify-between gap-2 shrink-0">
-      <span class="text-xs font-bold text-slate-200">عارض مستندات PDF المدمج</span>
-      <div class="flex items-center gap-1.5">
-        <button onclick="openPdfInNewTab()" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold">فتح بحجم كامل ↗</button>
-      </div>
-    </div>
-
-    <!-- Image Toolbar -->
-    <div id="imageToolbar" class="hidden bg-slate-800 text-white border-b border-slate-700 px-3 py-2 flex items-center justify-center gap-2 shrink-0">
-      <button onclick="setImageZoom(1)" id="zoomBtn1" class="px-3 py-1 rounded-lg bg-blue-600 text-xs font-bold">100%</button>
-      <button onclick="setImageZoom(1.5)" id="zoomBtn15" class="px-3 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold">150%</button>
-      <button onclick="setImageZoom(2)" id="zoomBtn2" class="px-3 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold">200%</button>
-    </div>
-
-    <!-- Viewer Content Body -->
-    <div id="viewerBody" class="flex-1 overflow-auto p-3 flex flex-col items-center justify-start bg-slate-900/50"></div>
   </div>
 
-  <!-- Firebase Compat SDK v10.12.2 -->
+  <!-- 3. نافذة إضافة رابط خارجي (Google Sheets / Drive) -->
+  <div id="addLinkModal" class="fixed inset-0 bg-slate-900/65 z-50 hidden items-center justify-center p-3">
+    <div class="bg-white rounded-2xl w-full max-w-md p-4 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+        <h3 class="font-extrabold text-sm text-amber-800">🔗 إضافة رابط (Google Sheets / Drive)</h3>
+        <button onclick="closeTopLayer()" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold">✕</button>
+      </div>
+      <form onsubmit="saveLinkRecord(event)" class="space-y-2.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">اسم الرابط / الملف *</label>
+          <input id="linkTitleInput" required type="text" placeholder="مثال: جدول بيانات الطلاب الشامل (Google Sheet)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">الرابط (URL) *</label>
+          <input id="linkUrlInput" required type="url" dir="ltr" placeholder="https://docs.google.com/spreadsheets/..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">ملاحظات حول الرابط</label>
+          <input id="linkNotesInput" type="text" placeholder="مثال: محدث أسبوعياً - صلاحية عرض" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeTopLayer()" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">إلغاء</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold">حفظ الرابط</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. نافذة اختيار مصدر الصورة (كاميرا أو جهاز) -->
+  <div id="photoSourceModal" class="fixed inset-0 bg-slate-900/65 z-50 hidden items-center justify-center p-3">
+    <div class="bg-white rounded-2xl w-full max-w-sm p-4 shadow-2xl space-y-3 text-center">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+        <h3 class="font-extrabold text-sm text-teal-800">📷 إضافة صورة مع قص (Crop)</h3>
+        <button onclick="closeTopLayer()" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-600">اختر طريقة إدخال الصورة لقصها وتعديلها قبل الحفظ:</p>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <label for="cameraPhotoInput" class="cursor-pointer card-press bg-teal-600 text-white rounded-xl py-3.5 px-2 flex flex-col items-center gap-1.5 font-extrabold text-xs">
+          <span class="text-2xl">📸</span>
+          <span>التقاط بالكاميرا</span>
+        </label>
+        <label for="galleryPhotoInput" class="cursor-pointer card-press bg-slate-800 text-white rounded-xl py-3.5 px-2 flex flex-col items-center gap-1.5 font-extrabold text-xs">
+          <span class="text-2xl">🖼️</span>
+          <span>صورة من الجهاز</span>
+        </label>
+      </div>
+      <input id="cameraPhotoInput" type="file" accept="image/*" capture="environment" onchange="startCropWorkflow(this, 'photo')" class="hidden" />
+      <input id="galleryPhotoInput" type="file" accept="image/*" onchange="startCropWorkflow(this, 'photo')" class="hidden" />
+    </div>
+  </div>
+
+  <!-- 5. نافذة التعبئة الذكية (Flash Lite 3.1 / 3.8 + Crop) -->
+  <div id="smartAIModal" class="fixed inset-0 bg-slate-900/65 z-50 hidden items-center justify-center p-3">
+    <div class="bg-white rounded-2xl w-full max-w-md p-4 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+        <h3 class="font-extrabold text-sm text-purple-800">✨ التعبئة الذكية بالذكاء الاصطناعي</h3>
+        <button onclick="closeTopLayer()" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold">✕</button>
+      </div>
+
+      <div class="space-y-2">
+        <label class="block text-xs font-extrabold text-slate-700">1. اختر نوع الخط في التقرير:</label>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="cursor-pointer border-2 border-purple-500 bg-purple-50 rounded-xl p-2.5 text-center">
+            <input type="radio" name="aiModelChoice" value="printed" checked class="hidden" onchange="highlightAiRadio(this)" />
+            <div class="text-sm font-extrabold text-purple-900">🖨️ خط طباعي</div>
+            <div class="text-[10px] font-bold text-purple-700 mt-0.5" dir="ltr">Flash Lite 3.1</div>
+          </label>
+          <label class="cursor-pointer border-2 border-slate-200 bg-slate-50 rounded-xl p-2.5 text-center">
+            <input type="radio" name="aiModelChoice" value="handwritten" class="hidden" onchange="highlightAiRadio(this)" />
+            <div class="text-sm font-extrabold text-slate-800">✍️ خط يدوي</div>
+            <div class="text-[10px] font-bold text-slate-600 mt-0.5" dir="ltr">Flash Lite 3.8</div>
+          </label>
+        </div>
+      </div>
+
+      <div class="space-y-2 pt-1">
+        <label class="block text-xs font-extrabold text-slate-700">2. التقط صورة التقرير أو اخترها من الجهاز (سيتم قصها أولاً):</label>
+        <div class="grid grid-cols-2 gap-2.5">
+          <label for="aiCameraInput" class="cursor-pointer card-press bg-purple-700 text-white rounded-xl py-3 px-2 flex flex-col items-center gap-1 font-extrabold text-xs">
+            <span class="text-xl">📸</span>
+            <span>فتح الكاميرا</span>
+          </label>
+          <label for="aiGalleryInput" class="cursor-pointer card-press bg-indigo-700 text-white rounded-xl py-3 px-2 flex flex-col items-center gap-1 font-extrabold text-xs">
+            <span class="text-xl">🖼️</span>
+            <span>صورة من الجهاز</span>
+          </label>
+        </div>
+        <input id="aiCameraInput" type="file" accept="image/*" capture="environment" onchange="startCropWorkflow(this, 'ai')" class="hidden" />
+        <input id="aiGalleryInput" type="file" accept="image/*" onchange="startCropWorkflow(this, 'ai')" class="hidden" />
+      </div>
+
+      <div id="aiProcessingStatus" class="hidden bg-purple-50 border border-purple-200 rounded-xl p-3 text-center space-y-1">
+        <div class="text-xs font-extrabold text-purple-900 animate-pulse">⏳ جاري تحليل الصورة وتفريغ البيانات طباعياً...</div>
+        <div id="aiModelUsedLabel" class="text-[10px] text-purple-700 font-semibold"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. نافذة قص الصورة (Interactive Cropper Modal) -->
+  <div id="cropModal" class="fixed inset-0 bg-slate-950/90 z-50 hidden flex-col items-center justify-center p-3">
+    <div class="bg-white rounded-2xl w-full max-w-lg p-3.5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+        <h3 class="font-extrabold text-sm text-slate-800">✂️ قص وتعديل الصورة (Crop)</h3>
+        <button onclick="closeTopLayer()" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold">✕</button>
+      </div>
+      <p class="text-[11px] text-slate-500 text-center">اسحب زوايا المربع الأزرق أو حرّكه لتحديد الجزء المطلوب</p>
+      <div class="bg-slate-900 rounded-xl p-2 flex items-center justify-center overflow-hidden">
+        <canvas id="cropCanvas"></canvas>
+      </div>
+      <div id="cropTitleFieldWrap" class="hidden">
+        <input id="croppedPhotoTitleInput" type="text" placeholder="عنوان الصورة (اختياري)..." class="w-full border border-slate-300 rounded-xl px-3 py-1.5 text-xs" />
+      </div>
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex gap-1.5">
+          <button type="button" onclick="rotateCropImage()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">🔄 تدوير 90°</button>
+          <button type="button" onclick="resetCropBox()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">إعادة ضبط</button>
+        </div>
+        <button type="button" onclick="confirmCropAction()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">
+          ✅ اعتماد القص والمتابعة
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. العارض الداخلي الشامل للملفات (Excel / PDF / الصور / النصوص) -->
+  <div id="inAppViewerModal" class="fixed inset-0 bg-slate-950/90 z-50 hidden flex-col p-2 sm:p-4">
+    <div class="bg-white rounded-2xl w-full max-w-4xl mx-auto flex-1 flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-3.5 py-2.5 bg-slate-900 text-white flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 truncate">
+          <button onclick="closeTopLayer()" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold">→ رجوع</button>
+          <h3 id="viewerFileTitle" class="text-xs sm:text-sm font-extrabold truncate">عرض الملف</h3>
+        </div>
+        <div id="viewerToolbarExtra" class="flex items-center gap-1.5"></div>
+      </div>
+      <div id="viewerContentBody" class="flex-1 overflow-auto p-3 bg-slate-100 flex flex-col items-center"></div>
+    </div>
+  </div>
+
+  <!-- 8. نافذة تصدير النسخة الاحتياطية (تسمية الملف + اختيار مكان الحفظ) -->
+  <div id="backupExportModal" class="fixed inset-0 bg-slate-900/65 z-50 hidden items-center justify-center p-3">
+    <div class="bg-white rounded-2xl w-full max-w-md p-4 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+        <h3 class="font-extrabold text-sm text-emerald-800">⬇️ إنشاء وحفظ نسخة احتياطية</h3>
+        <button onclick="closeTopLayer()" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold">✕</button>
+      </div>
+      <div class="space-y-2.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">اسم ملف النسخة الاحتياطية:</label>
+          <input id="backupCustomFileName" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold" />
+        </div>
+        <p class="text-[11px] text-slate-600">اختر أين تريد حفظ النسخة الاحتياطية (تشمل جميع السجلات والملفات والصور):</p>
+        <div class="grid grid-cols-1 gap-2">
+          <button onclick="executeBackupSave('device')" class="card-press w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center justify-center gap-2">
+            <span>📁</span>
+            <span>اختيار مجلد في الجهاز وحفظ الملف</span>
+          </button>
+          <button onclick="executeBackupSave('share')" class="card-press w-full py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold flex items-center justify-center gap-2">
+            <span>☁️</span>
+            <span>حفظ في Google Drive أو مشاركة عبر التطبيقات</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. نافذة الإعدادات (مفتاح Gemini AI + حالة السحابة) -->
+  <div id="settingsModal" class="fixed inset-0 bg-slate-900/65 z-50 hidden items-center justify-center p-3">
+    <div class="bg-white rounded-2xl w-full max-w-md p-4 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+        <h3 class="font-extrabold text-sm text-slate-800">⚙️ إعدادات النظام والذكاء الاصطناعي</h3>
+        <button onclick="closeTopLayer()" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold">✕</button>
+      </div>
+      <div class="space-y-2.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">مفتاح (Gemini API Key) للتعبئة الذكية:</label>
+          <input id="geminiApiKeyInput" type="password" dir="ltr" placeholder="AIzaSy..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono" />
+          <p class="text-[10px] text-slate-500 mt-1">يُحفظ ويزامن تلقائياً لأجهزة الأدمن لتشغيل نموذجي (Flash Lite 3.1) و (Flash Lite 3.8).</p>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-extrabold text-slate-800">حالة التزامن السحابي (Firebase)</div>
+            <div class="text-[10px] text-slate-500" dir="ltr">Project: schools-86e26</div>
+          </div>
+          <span class="px-2 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">مُفعّل تلقائياً</span>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeTopLayer()" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">إغلاق</button>
+          <button type="button" onclick="saveSystemSettings()" class="px-4 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold">حفظ الإعدادات</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
   <script>
-    // =========================================================================
-    // 1) Constants & Firebase Configuration (schools-86e26)
-    // =========================================================================
-    const DEFAULT_ADMIN_PASSWORD = "admin2026";
-    const ADMIN_PASS_STORAGE_KEY = "east_gaza_custom_admin_pass";
-    const ADMIN_LOGGED_IN_KEY = "east_gaza_admin_logged_in";
-    const FB_OVERRIDE_KEY = "east_gaza_fb_config_override";
-    const LS_RECORDS_BACKUP_KEY = "east_gaza_records_mirror_v2";
-    const PENDING_ATTACHMENT_QUEUE_KEY = "east_gaza_pending_att_queue_v1";
-
+    // إعدادات مشروع Firebase المدمجة للتزامن الفوري بين جميع الأجهزة
     const HARDCODED_FIREBASE_CONFIG = {
       apiKey: "AIzaSyAtHCYBovKwwKJ2J1DAFMbpV5PuJkG7F5Q",
       authDomain: "schools-86e26.firebaseapp.com",
@@ -414,26 +541,10 @@
       measurementId: "G-1MGY42HE25"
     };
 
-    function getActiveFirebaseConfig() {
-      try {
-        const override = localStorage.getItem(FB_OVERRIDE_KEY);
-        if (override) {
-          const parsed = JSON.parse(override);
-          if (parsed && parsed.apiKey && parsed.projectId) return parsed;
-        }
-      } catch (e) {}
-      return HARDCODED_FIREBASE_CONFIG;
-    }
+    const ADMIN_PASSWORD = "admin2026";
+    const ADMIN_SESSION_KEY = "east_gaza_admin_unlocked_v5";
+    const GEMINI_KEY_STORAGE = "east_gaza_gemini_api_key";
 
-    function getAdminPassword() {
-      return localStorage.getItem(ADMIN_PASS_STORAGE_KEY) || DEFAULT_ADMIN_PASSWORD;
-    }
-
-    // Initialize Firebase App
-    firebase.initializeApp(getActiveFirebaseConfig());
-    const firestoreDb = firebase.firestore();
-
-    // 12 Sections in Exact Order
     const SECTIONS = [
       { id: 'buildings',      order: 1,  name: 'المباني',                             unit: 'مبنى',   color: 'blue',    icon: '🏢', desc: 'سجل المباني والمنشآت' },
       { id: 'centers',        order: 2,  name: 'المراكز',                             unit: 'مركز',   color: 'indigo',  icon: '🏫', desc: 'المراكز التعليمية والمدارس' },
@@ -464,453 +575,450 @@
       rose:    { border: 'border-r-rose-500',    badge: 'bg-rose-50 text-rose-700' }
     };
 
-    const RECORDS_COLLECTION = 'east_gaza_records';
-    const LEGACY_SECTIONS_COLLECTION = 'east_gaza_sections';
-    const ATTACHMENTS_COLLECTION = 'east_gaza_attachments';
-    const CHUNK_CHAR_LIMIT = 650000; // Safe below Firestore 1MB limit
-
-    // Application State
-    let allRecordsById = {}; // { [recId]: RecordObject }
+    let allRecords = [];
     let currentSectionId = null;
-    let pendingFiles = []; // [{ id, name, type, isImage, size, dataUrl, isNew }]
-    let removedFileIds = [];
-    let isAdmin = localStorage.getItem(ADMIN_LOGGED_IN_KEY) === 'true';
-    let hasPendingFirestoreWrites = false;
+    let isAdmin = localStorage.getItem(ADMIN_SESSION_KEY) === 'true';
+    let idb = null;
+    let firestoreDb = null;
+    let layerStack = [];
+    let pendingAdminCallback = null;
+
+    // ==================== 0. إشعارات وصندوق تأكيد بدون alert/confirm ====================
     let toastTimer = null;
-
-    // Built-in Viewer State
-    let currentViewedFile = null; // { name, dataUrl, blobUrl }
-    let currentWorkbook = null;
-
-    // =========================================================================
-    // 2) Service Worker Registration for True Offline App Opening
-    // =========================================================================
-    let isServiceWorkerActive = false;
-
-    function registerOfflineServiceWorker() {
-      const badge = document.getElementById('swStatusBadge');
-      const sidebarInd = document.getElementById('sidebarSwIndicator');
-      const offlineTag = document.getElementById('offlineCapableTag');
-
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js')
-          .then(reg => {
-            isServiceWorkerActive = true;
-            if (badge) {
-              badge.textContent = 'جاهز للفتح أوفلاين ✓';
-              badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
-            }
-            if (sidebarInd) sidebarInd.textContent = 'أوفلاين ✓';
-            if (offlineTag) offlineTag.textContent = 'جاهز للفتح أوفلاين ✓';
-          })
-          .catch(() => {
-            // Graceful fallback when sw.js isn't uploaded yet
-            isServiceWorkerActive = false;
-            if (badge) {
-              badge.textContent = 'تخزين البيانات أوفلاين مفعّل';
-              badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
-            }
-            if (offlineTag) offlineTag.textContent = 'تخزين محلي مفعّل ✓';
-          });
-      } else {
-        if (badge) badge.textContent = 'تخزين محلي مفعّل';
-      }
+    function showToast(msg, type = 'info') {
+      const banner = document.getElementById('toastBanner');
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastMessage').textContent = msg;
+      box.className = 'px-4 py-2.5 rounded-xl shadow-2xl text-xs font-extrabold text-white flex items-center gap-2 ' +
+        (type === 'error' ? 'bg-rose-600' : type === 'success' ? 'bg-emerald-600' : type === 'warn' ? 'bg-amber-600' : 'bg-slate-800');
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => banner.classList.add('hidden'), 3200);
     }
 
-    // =========================================================================
-    // 3) IndexedDB ("EastGazaOfflineDB": records_store + attachments_store)
-    // =========================================================================
-    const IDB_NAME = 'EastGazaOfflineDB';
-    const IDB_RECORDS_STORE = 'records_store';
-    const IDB_ATTACHMENTS_STORE = 'attachments_store';
-    let idbInstance = null;
+    function showConfirmBox(msg) {
+      return new Promise(resolve => {
+        const modal = document.getElementById('customConfirmModal');
+        document.getElementById('customConfirmText').textContent = msg;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        const ok = document.getElementById('customConfirmOk');
+        const cancel = document.getElementById('customConfirmCancel');
+        const finish = val => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          ok.onclick = null;
+          cancel.onclick = null;
+          resolve(val);
+        };
+        ok.onclick = () => finish(true);
+        cancel.onclick = () => finish(false);
+      });
+    }
 
-    function openOfflineDB() {
+    function copyTextSafe(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('تم نسخ الرابط إلى الحافظة ✓', 'success');
+    }
+
+    // ==================== 1. قاعدة البيانات المحلية (IndexedDB) ====================
+    function openIndexedDB() {
       return new Promise((resolve, reject) => {
-        if (idbInstance) return resolve(idbInstance);
-        const req = indexedDB.open(IDB_NAME, 2);
+        const req = indexedDB.open('EastGazaUnifiedDB_v3', 1);
         req.onupgradeneeded = e => {
           const db = e.target.result;
-          if (!db.objectStoreNames.contains(IDB_RECORDS_STORE)) {
-            db.createObjectStore(IDB_RECORDS_STORE, { keyPath: 'id' });
-          }
-          if (!db.objectStoreNames.contains(IDB_ATTACHMENTS_STORE)) {
-            db.createObjectStore(IDB_ATTACHMENTS_STORE, { keyPath: 'id' });
-          }
+          if (!db.objectStoreNames.contains('records')) db.createObjectStore('records', { keyPath: 'id' });
+          if (!db.objectStoreNames.contains('files')) db.createObjectStore('files', { keyPath: 'id' });
         };
-        req.onsuccess = e => { idbInstance = e.target.result; resolve(idbInstance); };
+        req.onsuccess = e => { idb = e.target.result; resolve(idb); };
         req.onerror = e => reject(e.target.error);
       });
     }
 
-    async function idbLoadAllRecords() {
-      try {
-        const db = await openOfflineDB();
-        return await new Promise((resolve, reject) => {
-          const tx = db.transaction(IDB_RECORDS_STORE, 'readonly');
-          const req = tx.objectStore(IDB_RECORDS_STORE).getAll();
-          req.onsuccess = () => resolve(req.result || []);
-          req.onerror = e => reject(e.target.error);
-        });
-      } catch (e) {
-        return [];
-      }
-    }
-
-    async function idbReplaceAllRecords(recordsArray) {
-      try {
-        const db = await openOfflineDB();
-        await new Promise((resolve, reject) => {
-          const tx = db.transaction(IDB_RECORDS_STORE, 'readwrite');
-          const store = tx.objectStore(IDB_RECORDS_STORE);
-          store.clear();
-          recordsArray.forEach(rec => store.put(rec));
-          tx.oncomplete = () => resolve();
-          tx.onerror = e => reject(e.target.error);
-        });
-      } catch (e) {}
-      try {
-        localStorage.setItem(LS_RECORDS_BACKUP_KEY, JSON.stringify(recordsArray));
-      } catch (e) {}
-    }
-
-    async function idbGetAttachment(attId) {
-      try {
-        const db = await openOfflineDB();
-        return await new Promise((resolve, reject) => {
-          const tx = db.transaction(IDB_ATTACHMENTS_STORE, 'readonly');
-          const req = tx.objectStore(IDB_ATTACHMENTS_STORE).get(attId);
-          req.onsuccess = () => resolve(req.result || null);
-          req.onerror = e => reject(e.target.error);
-        });
-      } catch (e) {
-        return null;
-      }
-    }
-
-    async function idbSaveAttachment(attObj) {
-      const db = await openOfflineDB();
+    function idbPut(storeName, value) {
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(IDB_ATTACHMENTS_STORE, 'readwrite');
-        tx.objectStore(IDB_ATTACHMENTS_STORE).put(attObj);
+        const tx = idb.transaction(storeName, 'readwrite');
+        tx.objectStore(storeName).put(value);
         tx.oncomplete = () => resolve();
         tx.onerror = e => reject(e.target.error);
       });
     }
 
-    async function idbDeleteAttachment(attId) {
-      try {
-        const db = await openOfflineDB();
-        await new Promise((resolve, reject) => {
-          const tx = db.transaction(IDB_ATTACHMENTS_STORE, 'readwrite');
-          tx.objectStore(IDB_ATTACHMENTS_STORE).delete(attId);
-          tx.oncomplete = () => resolve();
-          tx.onerror = e => reject(e.target.error);
-        });
-      } catch (e) {}
-    }
-
-    // Instant 0ms Local Boot Hydration
-    function hydrateFromLocalStorageSync() {
-      try {
-        const raw = localStorage.getItem(LS_RECORDS_BACKUP_KEY);
-        if (raw) {
-          const list = JSON.parse(raw);
-          if (Array.isArray(list)) {
-            list.forEach(r => { if (r && r.id) allRecordsById[r.id] = r; });
-          }
-        }
-      } catch (e) {}
-    }
-
-    async function hydrateFromIndexedDB() {
-      const idbList = await idbLoadAllRecords();
-      if (idbList.length > 0) {
-        idbList.forEach(r => { if (r && r.id) allRecordsById[r.id] = r; });
-        refreshAllViews();
-      }
-    }
-
-    // =========================================================================
-    // 4) Toast & Confirm Helpers
-    // =========================================================================
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toastContainer');
-      const box = document.getElementById('toastBox');
-      document.getElementById('toastMessage').textContent = message;
-      box.className = 'px-4 py-2.5 rounded-xl shadow-xl text-xs font-bold text-white flex items-center gap-2 ' +
-        (type === 'error' ? 'bg-rose-600' : type === 'success' ? 'bg-emerald-600' : type === 'warn' ? 'bg-amber-600' : 'bg-slate-800');
-      container.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => container.classList.add('hidden'), 3400);
-    }
-
-    function customConfirm(message) {
-      return new Promise(resolve => {
-        const modal = document.getElementById('confirmModal');
-        document.getElementById('confirmMessage').textContent = message;
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-        const okBtn = document.getElementById('confirmOkBtn');
-        const cancelBtn = document.getElementById('confirmCancelBtn');
-        const cleanup = res => {
-          modal.classList.add('hidden');
-          modal.classList.remove('flex');
-          okBtn.onclick = null;
-          cancelBtn.onclick = null;
-          resolve(res);
-        };
-        okBtn.onclick = () => cleanup(true);
-        cancelBtn.onclick = () => cleanup(false);
+    function idbGet(storeName, key) {
+      return new Promise((resolve, reject) => {
+        const tx = idb.transaction(storeName, 'readonly');
+        const req = tx.objectStore(storeName).get(key);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = e => reject(e.target.error);
       });
     }
 
-    // =========================================================================
-    // 5) Admin Authentication (Persisted in localStorage for Offline Field Use)
-    // =========================================================================
+    function idbGetAll(storeName) {
+      return new Promise((resolve, reject) => {
+        const tx = idb.transaction(storeName, 'readonly');
+        const req = tx.objectStore(storeName).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = e => reject(e.target.error);
+      });
+    }
+
+    function idbDelete(storeName, key) {
+      return new Promise((resolve, reject) => {
+        const tx = idb.transaction(storeName, 'readwrite');
+        tx.objectStore(storeName).delete(key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = e => reject(e.target.error);
+      });
+    }
+
+    // ==================== 2. إدارة التنقل والرجوع بالسحب (Swipe Back + History) ====================
+    function initNavigationGuard() {
+      try {
+        window.history.replaceState({ rootGuard: true }, '');
+        window.history.pushState({ view: 'dashboard' }, '');
+      } catch (e) {}
+    }
+
+    function pushLayer(layerId) {
+      layerStack.push(layerId);
+      try { window.history.pushState({ layer: layerId }, ''); } catch (e) {}
+    }
+
+    function closeTopLayer(fromPopState = false) {
+      if (layerStack.length === 0) {
+        if (currentSectionId) showDashboardUI();
+        return;
+      }
+      const top = layerStack.pop();
+      if (top === 'drawer') {
+        const drawer = document.getElementById('sidebarDrawer');
+        const overlay = document.getElementById('drawerOverlay');
+        overlay.classList.add('opacity-0');
+        drawer.classList.add('translate-x-full');
+        setTimeout(() => overlay.classList.add('hidden'), 220);
+      } else if (top.startsWith('section:')) {
+        showDashboardUI();
+      } else {
+        const el = document.getElementById(top);
+        if (el) {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        }
+      }
+      if (!fromPopState && window.history.state && window.history.state.layer === top) {
+        try { window.history.back(); } catch (e) {}
+      }
+    }
+
+    window.addEventListener('popstate', (ev) => {
+      if (layerStack.length > 0) {
+        closeTopLayer(true);
+      } else if (currentSectionId) {
+        showDashboardUI();
+      } else if (!ev.state || ev.state.rootGuard) {
+        try { window.history.pushState({ view: 'dashboard' }, ''); } catch (e) {}
+      }
+    });
+
+    (function enableTouchEdgeSwipeBack() {
+      let startX = 0, startY = 0;
+      document.addEventListener('touchstart', e => {
+        if (e.touches.length === 1) {
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+        }
+      }, { passive: true });
+
+      document.addEventListener('touchend', e => {
+        if (e.changedTouches.length === 1) {
+          const dx = e.changedTouches[0].clientX - startX;
+          const dy = Math.abs(e.changedTouches[0].clientY - startY);
+          const isLeftEdge = startX < 32;
+          if (isLeftEdge && dx > 75 && dy < 60 && (layerStack.length > 0 || currentSectionId)) {
+            closeTopLayer();
+          }
+        }
+      }, { passive: true });
+    })();
+
+    function openDrawer() {
+      const drawer = document.getElementById('sidebarDrawer');
+      const overlay = document.getElementById('drawerOverlay');
+      overlay.classList.remove('hidden');
+      setTimeout(() => overlay.classList.remove('opacity-0'), 10);
+      drawer.classList.remove('translate-x-full');
+      pushLayer('drawer');
+    }
+
+    function openModal(modalId) {
+      const el = document.getElementById(modalId);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      pushLayer(modalId);
+    }
+
+    // ==================== 3. صلاحيات الأدمن وإظهار/إخفاء أدوات الأدمن ====================
     function updateAdminUI() {
-      const icon = document.getElementById('adminBtnIcon');
-      const text = document.getElementById('adminBtnText');
       const btn = document.getElementById('adminToggleBtn');
-      const statusBar = document.getElementById('modeStatusBar');
-      const addBtn = document.getElementById('addRecordBtn');
-      const passBox = document.getElementById('adminPasswordSettingsBox');
+      const backupBox = document.getElementById('dashboardAdminBackupBox');
+      const bottomBar = document.getElementById('sectionAdminBottomBar');
 
       if (isAdmin) {
-        icon.textContent = '🔓';
-        text.textContent = 'وضع الأدمن (خروج)';
-        btn.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border border-emerald-300 transition';
-        statusBar.classList.remove('hidden');
-        addBtn.classList.remove('hidden');
-        addBtn.classList.add('flex');
-        if (passBox) passBox.classList.remove('hidden');
+        btn.textContent = '🔓 وضع الأدمن';
+        btn.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white shadow-xs';
+        if (backupBox) backupBox.classList.remove('hidden');
+        if (bottomBar) bottomBar.classList.remove('hidden');
       } else {
-        icon.textContent = '🔒';
-        text.textContent = 'دخول الأدمن';
-        btn.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition';
-        statusBar.classList.add('hidden');
-        addBtn.classList.add('hidden');
-        addBtn.classList.remove('flex');
-        if (passBox) passBox.classList.add('hidden');
-      }
-
-      if (currentSectionId) renderSectionRecords();
-    }
-
-    function handleAdminButtonClick() {
-      if (isAdmin) {
-        isAdmin = false;
-        localStorage.removeItem(ADMIN_LOGGED_IN_KEY);
-        updateAdminUI();
-        showToast('تم الخروج من وضع الأدمن والعودة لوضع المشاهدة.', 'info');
-      } else {
-        document.getElementById('adminPasswordInput').value = '';
-        document.getElementById('adminLoginError').classList.add('hidden');
-        const modal = document.getElementById('adminLoginModal');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-        setTimeout(() => document.getElementById('adminPasswordInput').focus(), 80);
+        btn.textContent = '🔒 دخول الأدمن';
+        btn.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-300';
+        if (backupBox) backupBox.classList.add('hidden');
+        if (bottomBar) bottomBar.classList.add('hidden');
       }
     }
 
-    function closeAdminLoginModal() {
-      const modal = document.getElementById('adminLoginModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+    async function handleAdminAuthClick() {
+      if (isAdmin) {
+        const ok = await showConfirmBox('هل تريد تسجيل الخروج من وضع الأدمن والعودة لوضع المشاهدة؟');
+        if (ok) {
+          isAdmin = false;
+          localStorage.setItem(ADMIN_SESSION_KEY, 'false');
+          updateAdminUI();
+          if (currentSectionId) renderSectionRecords();
+          showToast('تم الخروج من وضع الأدمن.', 'info');
+        }
+      } else {
+        pendingAdminCallback = null;
+        openAdminLoginModal();
+      }
+    }
+
+    function openAdminLoginModal() {
+      document.getElementById('adminLoginPasswordInput').value = '';
+      document.getElementById('adminLoginErrorMsg').classList.add('hidden');
+      openModal('adminLoginModal');
+      setTimeout(() => document.getElementById('adminLoginPasswordInput').focus(), 80);
     }
 
     function submitAdminLogin(e) {
       e.preventDefault();
-      const entered = document.getElementById('adminPasswordInput').value;
-      if (entered === getAdminPassword()) {
+      const pwd = document.getElementById('adminLoginPasswordInput').value;
+      if (pwd === ADMIN_PASSWORD) {
         isAdmin = true;
-        localStorage.setItem(ADMIN_LOGGED_IN_KEY, 'true');
-        closeAdminLoginModal();
+        localStorage.setItem(ADMIN_SESSION_KEY, 'true');
+        closeTopLayer();
         updateAdminUI();
-        showToast('تم تفعيل وضع الأدمن (يعمل أونلاين وأوفلاين).', 'success');
+        if (currentSectionId) renderSectionRecords();
+        showToast('تم تسجيل دخول الأدمن بنجاح ✓', 'success');
+        if (typeof pendingAdminCallback === 'function') {
+          const cb = pendingAdminCallback;
+          pendingAdminCallback = null;
+          setTimeout(cb, 80);
+        }
       } else {
-        document.getElementById('adminLoginError').classList.remove('hidden');
+        document.getElementById('adminLoginErrorMsg').classList.remove('hidden');
       }
     }
 
-    // =========================================================================
-    // 6) Live Network & Firestore Sync Status Indicator
-    // =========================================================================
-    function getPendingAttachmentQueue() {
+    function requireAdminThen(callback) {
+      if (isAdmin) {
+        callback();
+        return;
+      }
+      pendingAdminCallback = callback;
+      openAdminLoginModal();
+    }
+
+    // ==================== 4. التزامن السحابي مع Firebase (Offline-First) ====================
+    function initCloudSync() {
       try {
-        return JSON.parse(localStorage.getItem(PENDING_ATTACHMENT_QUEUE_KEY) || '[]');
+        if (!firebase.apps.length) firebase.initializeApp(HARDCODED_FIREBASE_CONFIG);
+        firestoreDb = firebase.firestore();
+
+        firestoreDb.collection('east_gaza_records').onSnapshot(async snapshot => {
+          let changed = false;
+          for (const change of snapshot.docChanges()) {
+            const remoteRec = change.doc.data();
+            if (!remoteRec || !remoteRec.id) continue;
+            const localIdx = allRecords.findIndex(r => r.id === remoteRec.id);
+            if (remoteRec.deleted) {
+              if (localIdx !== -1) {
+                allRecords.splice(localIdx, 1);
+                await idbDelete('records', remoteRec.id);
+                changed = true;
+              }
+            } else {
+              if (localIdx === -1 || (remoteRec.updatedAt || 0) > (allRecords[localIdx].updatedAt || 0)) {
+                if (localIdx === -1) allRecords.push(remoteRec);
+                else allRecords[localIdx] = remoteRec;
+                await idbPut('records', remoteRec);
+                changed = true;
+              }
+            }
+          }
+          if (changed) {
+            renderSidebar();
+            renderCompactGrid(document.getElementById('globalSearchInput').value);
+            if (currentSectionId) renderSectionRecords();
+          }
+          updateConnectionBadge();
+        }, () => updateConnectionBadge(true));
+
+        firestoreDb.collection('east_gaza_config').doc('ai').onSnapshot(doc => {
+          if (doc.exists && doc.data()?.geminiApiKey) {
+            localStorage.setItem(GEMINI_KEY_STORAGE, doc.data().geminiApiKey);
+            document.getElementById('geminiApiKeyInput').value = doc.data().geminiApiKey;
+          }
+        }, () => {});
+
+        flushUnsyncedRecords();
       } catch (e) {
-        return [];
+        console.error('Firebase init error:', e);
+        updateConnectionBadge(true);
       }
     }
 
-    function updateConnectionAndSyncBadge(pendingDocsCount = 0) {
+    function updateConnectionBadge(hasError = false) {
       const badge = document.getElementById('syncBadge');
       const dot = document.getElementById('syncDot');
       const text = document.getElementById('syncText');
-      const pendingAttCount = getPendingAttachmentQueue().length;
-      const totalPending = pendingDocsCount + pendingAttCount;
-      const isOnline = navigator.onLine;
-
-      if (isOnline && !hasPendingFirestoreWrites && totalPending === 0) {
-        badge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+      if (!navigator.onLine) {
+        text.textContent = 'أوفلاين (محفوظ)';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
+        badge.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200';
+      } else if (hasError) {
+        text.textContent = 'محلي';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
+        badge.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200';
+      } else {
+        text.textContent = 'متزامن للجميع';
         dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse';
-        text.textContent = 'سحابي متزامن ✓';
-      } else {
-        badge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-300';
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping';
-        const suffix = totalPending > 0 ? ` (${totalPending})` : '';
-        text.textContent = `وضع أوفلاين • بانتظار الإنترنت للمزامنة${suffix}`;
+        badge.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
       }
     }
 
-    window.addEventListener('online', async () => {
-      showToast('عاد الاتصال بالإنترنت! جاري مزامنة التعديلات...', 'success');
-      updateConnectionAndSyncBadge();
-      await flushPendingAttachmentQueue();
-      try {
-        await firestoreDb.waitForPendingWrites();
-        hasPendingFirestoreWrites = false;
-        updateConnectionAndSyncBadge(0);
-        showToast('تمت مزامنة جميع التعديلات مع جميع الأجهزة ✓', 'success');
-      } catch (e) {}
+    window.addEventListener('online', () => {
+      updateConnectionBadge();
+      flushUnsyncedRecords();
+      showToast('عاد الاتصال بالإنترنت — تمت المزامنة ✓', 'success');
     });
-
     window.addEventListener('offline', () => {
-      updateConnectionAndSyncBadge();
-      showToast('انقطع الإنترنت — التعديلات تُحفظ محلياً وستُزامَن تلقائياً عند العودة.', 'warn');
+      updateConnectionBadge();
+      showToast('انقطع الاتصال — التطبيق يعمل أوفلاين ويحفظ محلياً', 'warn');
     });
 
-    // =========================================================================
-    // 7) Firestore Offline Persistence + Conflict-Free Individual Record Sync
-    // =========================================================================
-    async function initFirestoreOfflineFirst() {
-      // Enable Firestore offline persistence BEFORE any Firestore operations
-      try {
-        await firestoreDb.enablePersistence({ synchronizeTabs: true });
-      } catch (err) {
-        console.warn('Firestore persistence warning:', err.code || err.message);
+    async function persistAndSyncRecord(record, filePayload = null) {
+      record.updatedAt = Date.now();
+      record.synced = false;
+
+      if (filePayload) {
+        await idbPut('files', filePayload);
       }
 
-      // Listen to individual record documents (conflict-free multi-device merge)
-      firestoreDb.collection(RECORDS_COLLECTION).onSnapshot(
-        { includeMetadataChanges: true },
-        async snapshot => {
-          let pendingCount = 0;
-          const nextMap = {};
-
-          snapshot.forEach(doc => {
-            if (doc.metadata.hasPendingWrites) pendingCount++;
-            const data = doc.data();
-            if (data && data.id && data.sectionId) {
-              nextMap[data.id] = data;
-            }
-          });
-
-          hasPendingFirestoreWrites = snapshot.metadata.hasPendingWrites || pendingCount > 0;
-          allRecordsById = nextMap;
-
-          // Mirror to IndexedDB + localStorage for 0ms offline boot
-          await idbReplaceAllRecords(Object.values(allRecordsById));
-          updateConnectionAndSyncBadge(pendingCount);
-          refreshAllViews();
-        },
-        err => {
-          console.error('Firestore records listener error:', err);
-          updateConnectionAndSyncBadge();
-        }
-      );
-
-      // Backward-compatible one-time read migration from legacy east_gaza_sections if needed
-      migrateLegacySectionsIfNeeded();
-
-      // Flush any attachment chunks queued while offline
-      if (navigator.onLine) {
-        flushPendingAttachmentQueue();
-      }
-    }
-
-    async function migrateLegacySectionsIfNeeded() {
-      try {
-        if (!navigator.onLine) return;
-        const legacySnap = await firestoreDb.collection(LEGACY_SECTIONS_COLLECTION).get();
-        if (legacySnap.empty) return;
-        const batch = firestoreDb.batch();
-        let migratedCount = 0;
-
-        legacySnap.forEach(doc => {
-          const data = doc.data();
-          const sectionId = doc.id;
-          if (data && Array.isArray(data.records)) {
-            data.records.forEach(oldRec => {
-              if (oldRec && oldRec.id && !allRecordsById[oldRec.id]) {
-                const normalized = {
-                  id: oldRec.id,
-                  sectionId,
-                  title: oldRec.title || '',
-                  count: oldRec.count || '',
-                  location: oldRec.location || '',
-                  notes: oldRec.notes || '',
-                  attachmentsMeta: Array.isArray(oldRec.attachmentsMeta)
-                    ? oldRec.attachmentsMeta
-                    : (Array.isArray(oldRec.attachments) ? oldRec.attachments : []),
-                  createdAt: oldRec.createdAt || oldRec.updatedAt || Date.now(),
-                  updatedAt: oldRec.updatedAt || Date.now()
-                };
-                batch.set(firestoreDb.collection(RECORDS_COLLECTION).doc(normalized.id), normalized, { merge: true });
-                migratedCount++;
-              }
-            });
-          }
-        });
-
-        if (migratedCount > 0) {
-          await batch.commit();
-        }
-      } catch (e) {}
-    }
-
-    function getRecordsForSection(sectionId) {
-      return Object.values(allRecordsById)
-        .filter(r => r.sectionId === sectionId)
-        .sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
-    }
-
-    function refreshAllViews() {
-      renderSidebar();
-      renderCompactGrid(document.getElementById('globalSearchInput').value);
-      if (currentSectionId) renderSectionRecords();
-      const total = Object.keys(allRecordsById).length;
-      const statsEl = document.getElementById('localStatsSummary');
-      if (statsEl) statsEl.textContent = `${total} سجل محفوظ على الجهاز ومتزامن`;
-    }
-
-    // =========================================================================
-    // 8) Navigation & Rendering 12 Sections
-    // =========================================================================
-    function toggleDrawer(open) {
-      const drawer = document.getElementById('sidebarDrawer');
-      const overlay = document.getElementById('drawerOverlay');
-      if (open) {
-        overlay.classList.remove('hidden');
-        setTimeout(() => overlay.classList.remove('opacity-0'), 10);
-        drawer.classList.remove('translate-x-full');
+      const idx = allRecords.findIndex(r => r.id === record.id);
+      if (record.deleted) {
+        if (idx !== -1) allRecords.splice(idx, 1);
+        await idbDelete('records', record.id);
       } else {
-        overlay.classList.add('opacity-0');
-        drawer.classList.add('translate-x-full');
-        setTimeout(() => overlay.classList.add('hidden'), 220);
+        if (idx === -1) allRecords.unshift(record);
+        else allRecords[idx] = record;
+        await idbPut('records', record);
+      }
+
+      renderSidebar();
+      renderCompactGrid();
+      if (currentSectionId) renderSectionRecords();
+
+      if (firestoreDb && navigator.onLine) {
+        try {
+          if (filePayload && filePayload.data) {
+            await uploadFileChunksToCloud(filePayload);
+          }
+          const cloudCopy = { ...record, synced: true };
+          await firestoreDb.collection('east_gaza_records').doc(record.id).set(cloudCopy);
+          record.synced = true;
+          if (!record.deleted) await idbPut('records', record);
+          showToast('تم الحفظ والمزامنة السحابية للجميع ✓', 'success');
+        } catch (err) {
+          console.warn('Queued for sync when online:', err);
+          showToast('تم الحفظ محلياً وسيُزامن تلقائياً عند توفر الشبكة', 'warn');
+        }
+      } else {
+        showToast('تم الحفظ أوفلاين بنجاح ✓', 'success');
       }
     }
 
+    async function uploadFileChunksToCloud(fileObj) {
+      const dataStr = fileObj.data || '';
+      const chunkSize = 650000;
+      const totalChunks = Math.ceil(dataStr.length / chunkSize);
+      for (let i = 0; i < totalChunks; i++) {
+        await firestoreDb.collection('east_gaza_attachments').doc(`${fileObj.id}_${i}`).set({
+          fileId: fileObj.id,
+          name: fileObj.name,
+          mime: fileObj.mime,
+          index: i,
+          total: totalChunks,
+          chunk: dataStr.slice(i * chunkSize, (i + 1) * chunkSize)
+        });
+      }
+    }
+
+    async function fetchFileFromLocalOrCloud(fileId) {
+      let localFile = await idbGet('files', fileId);
+      if (localFile && localFile.data) return localFile;
+
+      if (firestoreDb && navigator.onLine) {
+        const snap = await firestoreDb.collection('east_gaza_attachments').where('fileId', '==', fileId).get();
+        if (!snap.empty) {
+          const parts = [];
+          let meta = { id: fileId, name: 'file', mime: '' };
+          snap.forEach(doc => {
+            const d = doc.data();
+            parts[d.index] = d.chunk;
+            meta.name = d.name;
+            meta.mime = d.mime;
+          });
+          meta.data = parts.join('');
+          await idbPut('files', meta);
+          return meta;
+        }
+      }
+      return null;
+    }
+
+    async function flushUnsyncedRecords() {
+      if (!firestoreDb || !navigator.onLine) return;
+      for (const rec of allRecords) {
+        if (!rec.synced) {
+          try {
+            if (rec.fileId) {
+              const f = await idbGet('files', rec.fileId);
+              if (f) await uploadFileChunksToCloud(f);
+            }
+            const copy = { ...rec, synced: true };
+            await firestoreDb.collection('east_gaza_records').doc(rec.id).set(copy);
+            rec.synced = true;
+            await idbPut('records', rec);
+          } catch (e) {}
+        }
+      }
+    }
+
+    // ==================== 5. عرض الواجهة والأقسام الـ 12 ====================
     function renderSidebar() {
       const nav = document.getElementById('sidebarNavList');
       nav.innerHTML = SECTIONS.map(sec => {
-        const count = getRecordsForSection(sec.id).length;
-        const activeClass = currentSectionId === sec.id ? 'bg-slate-800 text-white' : 'text-slate-300 hover:bg-slate-800/60 hover:text-white';
+        const count = allRecords.filter(r => r.sectionId === sec.id && !r.deleted).length;
+        const active = currentSectionId === sec.id ? 'bg-slate-800 text-white' : 'text-slate-300 hover:bg-slate-800/60';
         return `
-          <button onclick="openSection('${sec.id}'); toggleDrawer(false);" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition ${activeClass}">
+          <button onclick="navigateToSection('${sec.id}')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition ${active}">
             <div class="flex items-center gap-2 text-right truncate">
-              <span class="text-sm">${sec.icon}</span>
+              <span>${sec.icon}</span>
               <span class="truncate">${sec.order}. ${sec.name}</span>
             </div>
             <span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 text-[11px] font-bold mr-1">${count}</span>
@@ -921,24 +1029,24 @@
 
     function renderCompactGrid(filterText = '') {
       const grid = document.getElementById('compactSectionsGrid');
-      const query = (filterText || '').trim().toLowerCase();
+      const q = (filterText || '').trim().toLowerCase();
 
       const filtered = SECTIONS.filter(sec => {
-        if (!query) return true;
-        const inName = sec.name.toLowerCase().includes(query) || sec.desc.toLowerCase().includes(query);
-        const inRecords = getRecordsForSection(sec.id).some(r =>
-          (r.title && r.title.toLowerCase().includes(query)) ||
-          (r.location && r.location.toLowerCase().includes(query)) ||
-          (r.notes && r.notes.toLowerCase().includes(query))
-        );
-        return inName || inRecords;
+        if (!q) return true;
+        const inSec = sec.name.toLowerCase().includes(q) || sec.desc.toLowerCase().includes(q);
+        const inRec = allRecords.some(r => r.sectionId === sec.id && !r.deleted && (
+          (r.title && r.title.toLowerCase().includes(q)) ||
+          (r.notes && r.notes.toLowerCase().includes(q)) ||
+          (r.fileName && r.fileName.toLowerCase().includes(q))
+        ));
+        return inSec || inRec;
       });
 
       grid.innerHTML = filtered.map(sec => {
-        const count = getRecordsForSection(sec.id).length;
+        const count = allRecords.filter(r => r.sectionId === sec.id && !r.deleted).length;
         const theme = COLOR_MAP[sec.color] || COLOR_MAP.blue;
         return `
-          <button onclick="openSection('${sec.id}')" class="card-press bg-white hover:bg-slate-50 rounded-xl border border-slate-200/90 border-r-4 ${theme.border} p-2.5 text-right shadow-xs flex flex-col justify-between transition">
+          <button onclick="navigateToSection('${sec.id}')" class="card-press bg-white hover:bg-slate-50 rounded-xl border border-slate-200/90 border-r-4 ${theme.border} p-2.5 text-right shadow-xs flex flex-col justify-between transition">
             <div class="flex items-center justify-between gap-1 mb-1">
               <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md ${theme.badge}">${sec.order}</span>
               <span class="text-base leading-none">${sec.icon}</span>
@@ -955,758 +1063,814 @@
       }).join('');
     }
 
-    function filterDashboardCards(val) { renderCompactGrid(val); }
-
-    function showDashboard() {
-      currentSectionId = null;
-      document.getElementById('sectionDetailView').classList.add('hidden');
-      document.getElementById('dashboardView').classList.remove('hidden');
-      refreshAllViews();
-    }
-
-    function openSection(sectionId) {
+    function navigateToSection(sectionId) {
+      if (layerStack.includes('drawer')) closeTopLayer();
       currentSectionId = sectionId;
       const sec = SECTIONS.find(s => s.id === sectionId);
       if (!sec) return;
+
       document.getElementById('dashboardView').classList.add('hidden');
       document.getElementById('sectionDetailView').classList.remove('hidden');
       document.getElementById('detailSectionTitle').textContent = `${sec.order}. ${sec.name}`;
       document.getElementById('detailSectionSubtitle').textContent = sec.desc;
       document.getElementById('sectionSearchInput').value = '';
+
       updateAdminUI();
       renderSidebar();
       renderSectionRecords();
+      pushLayer(`section:${sectionId}`);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // =========================================================================
-    // 9) Attachments Storage (IndexedDB + Chunked Firestore Sync)
-    // =========================================================================
-    function detectFileType(name = '', mime = '') {
-      const lower = name.toLowerCase();
-      if (mime.startsWith('image/') || lower.match(/\.(jpg|jpeg|png|gif|webp)$/)) return 'image';
-      if (mime === 'application/pdf' || lower.endsWith('.pdf')) return 'pdf';
-      if (lower.match(/\.(xlsx|xls|csv)$/) || mime.includes('spreadsheet') || mime.includes('excel')) return 'excel';
-      return 'other';
+    function showDashboardUI() {
+      currentSectionId = null;
+      document.getElementById('sectionDetailView').classList.add('hidden');
+      document.getElementById('dashboardView').classList.remove('hidden');
+      updateAdminUI();
+      renderSidebar();
+      renderCompactGrid(document.getElementById('globalSearchInput').value);
     }
 
-    function getFileIcon(type) {
-      if (type === 'image') return '🖼️';
-      if (type === 'pdf') return '📄';
-      if (type === 'excel') return '📊';
-      return '📎';
+    function navigateToDashboard() {
+      while (layerStack.length > 0) layerStack.pop();
+      const drawer = document.getElementById('sidebarDrawer');
+      const overlay = document.getElementById('drawerOverlay');
+      overlay.classList.add('hidden', 'opacity-0');
+      drawer.classList.add('translate-x-full');
+      showDashboardUI();
     }
 
-    function formatBytes(bytes = 0) {
-      if (bytes < 1024) return bytes + ' B';
-      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
-      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
-    }
-
-    function compressImageViaCanvas(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = e => {
-          const img = new Image();
-          img.onload = () => {
-            const maxDim = 1000;
-            let w = img.width, h = img.height;
-            if (w > maxDim || h > maxDim) {
-              if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
-              else { w = Math.round((w * maxDim) / h); h = maxDim; }
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
-            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', 0.72));
-          };
-          img.onerror = reject;
-          img.src = e.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function readAsDataURL(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function handleFileSelect(event) {
-      const files = Array.from(event.target.files || []);
-      for (const file of files) {
-        const fType = detectFileType(file.name, file.type);
-        const isImg = fType === 'image';
-        try {
-          const dataUrl = isImg
-            ? await compressImageViaCanvas(file)
-            : await readAsDataURL(file);
-
-          const approxBytes = Math.round((dataUrl.length * 3) / 4);
-          if (approxBytes > 5 * 1024 * 1024) {
-            showToast(`الملف "${file.name}" كبير جداً (الحد الأقصى 5 ميجابايت).`, 'error');
-            continue;
-          }
-
-          const totalChunks = Math.max(1, Math.ceil(dataUrl.length / CHUNK_CHAR_LIMIT));
-          pendingFiles.push({
-            id: 'att_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
-            name: file.name,
-            type: fType,
-            isImage: isImg,
-            size: approxBytes,
-            totalChunks,
-            dataUrl,
-            isNew: true
-          });
-        } catch (err) {
-          console.error('File processing error:', err);
-          showToast(`تعذر قراءة الملف "${file.name}".`, 'error');
-        }
-      }
-      event.target.value = '';
-      renderPendingAttachments();
-    }
-
-    function renderPendingAttachments() {
-      const box = document.getElementById('pendingAttachmentsList');
-      if (!pendingFiles.length) {
-        box.innerHTML = '';
-        return;
-      }
-      box.innerHTML = pendingFiles.map((f, idx) => `
-        <div class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-[11px]">
-          <div class="flex items-center gap-1.5 truncate">
-            <span>${getFileIcon(f.type)}</span>
-            <span class="truncate font-semibold text-slate-700">${escapeHtml(f.name)}</span>
-            ${f.size ? `<span class="text-[10px] text-slate-400 shrink-0">(${formatBytes(f.size)})</span>` : ''}
-          </div>
-          <button type="button" onclick="removePendingFile(${idx})" class="text-rose-500 font-bold px-1.5">✕</button>
-        </div>
-      `).join('');
-    }
-
-    function removePendingFile(idx) {
-      const removed = pendingFiles.splice(idx, 1)[0];
-      if (removed && !removed.isNew && removed.id) {
-        removedFileIds.push(removed);
-      }
-      renderPendingAttachments();
-    }
-
-    // Upload chunked attachment to Firestore (queues automatically if offline)
-    function uploadChunkedAttachmentToFirestore(attObj) {
-      const dataUrl = attObj.dataUrl || '';
-      const totalChunks = Math.max(1, Math.ceil(dataUrl.length / CHUNK_CHAR_LIMIT));
-
-      // Write metadata doc + chunk docs (Firestore offline persistence queues these writes automatically)
-      firestoreDb.collection(ATTACHMENTS_COLLECTION).doc(attObj.id).set({
-        id: attObj.id,
-        name: attObj.name,
-        type: attObj.type,
-        isImage: !!attObj.isImage,
-        totalChunks,
-        updatedAt: Date.now()
-      }).catch(() => {});
-
-      for (let i = 0; i < totalChunks; i++) {
-        const slice = dataUrl.slice(i * CHUNK_CHAR_LIMIT, (i + 1) * CHUNK_CHAR_LIMIT);
-        firestoreDb.collection(ATTACHMENTS_COLLECTION).doc(`${attObj.id}_${i}`).set({
-          parentId: attObj.id,
-          index: i,
-          data: slice
-        }).catch(() => {});
-      }
-    }
-
-    function deleteChunkedAttachmentFromFirestore(attMeta) {
-      const count = attMeta.totalChunks || 1;
-      firestoreDb.collection(ATTACHMENTS_COLLECTION).doc(attMeta.id).delete().catch(() => {});
-      for (let i = 0; i < count; i++) {
-        firestoreDb.collection(ATTACHMENTS_COLLECTION).doc(`${attMeta.id}_${i}`).delete().catch(() => {});
-      }
-    }
-
-    async function flushPendingAttachmentQueue() {
-      const queue = getPendingAttachmentQueue();
-      if (!queue.length) return;
-      const remaining = [];
-      for (const attId of queue) {
-        const localObj = await idbGetAttachment(attId);
-        if (localObj && localObj.dataUrl) {
-          try {
-            uploadChunkedAttachmentToFirestore(localObj);
-          } catch (e) {
-            remaining.push(attId);
-          }
-        }
-      }
-      localStorage.setItem(PENDING_ATTACHMENT_QUEUE_KEY, JSON.stringify(remaining));
-      updateConnectionAndSyncBadge();
-    }
-
-    // Fetch attachment from IndexedDB first (instant offline), else reassemble chunks from Firestore
-    async function fetchAttachmentData(attMeta) {
-      const localObj = await idbGetAttachment(attMeta.id);
-      if (localObj && localObj.dataUrl) {
-        return localObj.dataUrl;
-      }
-
-      if (!navigator.onLine) return null;
-
-      // Check metadata document or fallback to single doc
-      const metaSnap = await firestoreDb.collection(ATTACHMENTS_COLLECTION).doc(attMeta.id).get();
-      if (metaSnap.exists) {
-        const metaData = metaSnap.data() || {};
-        if (metaData.dataUrl) {
-          await idbSaveAttachment({ id: attMeta.id, name: attMeta.name, type: attMeta.type, dataUrl: metaData.dataUrl }).catch(() => {});
-          return metaData.dataUrl;
-        }
-        const totalChunks = metaData.totalChunks || attMeta.totalChunks || 1;
-        let assembled = '';
-        for (let i = 0; i < totalChunks; i++) {
-          const chunkSnap = await firestoreDb.collection(ATTACHMENTS_COLLECTION).doc(`${attMeta.id}_${i}`).get();
-          if (chunkSnap.exists && chunkSnap.data() && chunkSnap.data().data) {
-            assembled += chunkSnap.data().data;
-          }
-        }
-        if (assembled) {
-          await idbSaveAttachment({ id: attMeta.id, name: attMeta.name, type: attMeta.type, totalChunks, dataUrl: assembled }).catch(() => {});
-          return assembled;
-        }
-      }
-      return null;
-    }
-
-    function dataUrlToBlob(dataUrl) {
-      const parts = dataUrl.split(',');
-      const mimeMatch = parts[0].match(/:(.*?);/);
-      const mime = mimeMatch ? mimeMatch[1] : 'application/octet-stream';
-      const binary = atob(parts[1] || '');
-      const len = binary.length;
-      const bytes = new Uint8Array(len);
-      for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
-      return new Blob([bytes], { type: mime });
-    }
-
-    function dataUrlToUint8Array(dataUrl) {
-      const base64 = dataUrl.split(',')[1] || '';
-      const binary = atob(base64);
-      const bytes = new Uint8Array(binary.length);
-      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-      return bytes;
-    }
-
-    // =========================================================================
-    // 10) Built-In Fullscreen Viewer Modal (Excel / PDF / Images)
-    // =========================================================================
-    async function openAttachmentViewer(recordId, attId) {
-      const rec = allRecordsById[recordId];
-      if (!rec) return;
-      const attsList = Array.isArray(rec.attachmentsMeta) ? rec.attachmentsMeta : (rec.attachments || []);
-      const att = attsList.find(a => a.id === attId);
-      if (!att) return;
-
-      const modal = document.getElementById('viewerModal');
-      const body = document.getElementById('viewerBody');
-      const dlBtn = document.getElementById('viewerDownloadCopyBtn');
-
-      document.getElementById('excelToolbar').classList.add('hidden');
-      document.getElementById('pdfToolbar').classList.add('hidden');
-      document.getElementById('imageToolbar').classList.add('hidden');
-      dlBtn.classList.add('hidden');
-      cleanupViewedFileBlob();
-
-      document.getElementById('viewerIcon').textContent = getFileIcon(att.type);
-      document.getElementById('viewerTitle').textContent = att.name;
-      document.getElementById('viewerMeta').textContent = 'عارض الملفات المدمج • جاري الفتح...';
-      body.innerHTML = '<div class="text-white text-xs font-bold py-12">جاري فتح الملف...</div>';
-
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-
-      try {
-        const dataUrl = await fetchAttachmentData(att);
-        if (!dataUrl) {
-          body.innerHTML = `
-            <div class="bg-amber-50 text-amber-900 border border-amber-200 rounded-2xl p-4 text-xs font-bold mt-8 max-w-sm text-center space-y-1">
-              <p>هذا المرفق غير مخزن محلياً على هذا الجهاز بعد.</p>
-              <p class="text-[11px] font-normal">اتصل بالإنترنت مرة واحدة لفتحه وحفظه تلقائياً للعمل أوفلاين.</p>
-            </div>
-          `;
-          document.getElementById('viewerMeta').textContent = 'غير متوفر أوفلاين بعد';
-          return;
-        }
-
-        const blob = dataUrlToBlob(dataUrl);
-        const blobUrl = URL.createObjectURL(blob);
-        currentViewedFile = { name: att.name, dataUrl, blobUrl };
-        dlBtn.classList.remove('hidden');
-
-        if (att.isImage || att.type === 'image') {
-          document.getElementById('viewerMeta').textContent = 'عارض الصور المدمج';
-          document.getElementById('imageToolbar').classList.remove('hidden');
-          body.innerHTML = `
-            <div class="w-full overflow-auto flex items-center justify-center py-2">
-              <img id="viewedImageEl" src="${blobUrl}" alt="${escapeHtml(att.name)}" style="width: 100%; max-width: 720px; transition: width 0.2s;" class="rounded-xl shadow-2xl object-contain bg-white" />
-            </div>
-          `;
-          setImageZoom(1);
-        } else if (att.type === 'excel') {
-          document.getElementById('viewerMeta').textContent = 'عارض جداول الإكسل المدمج';
-          renderExcelInViewer(dataUrl);
-        } else if (att.type === 'pdf') {
-          document.getElementById('viewerMeta').textContent = 'عارض مستندات PDF المدمج';
-          document.getElementById('pdfToolbar').classList.remove('hidden');
-          body.innerHTML = `
-            <div class="w-full h-full flex-1 flex flex-col">
-              <iframe src="${blobUrl}" class="w-full flex-1 min-h-[75vh] rounded-xl bg-white border-0 shadow-2xl" title="${escapeHtml(att.name)}"></iframe>
-            </div>
-          `;
-        } else {
-          document.getElementById('viewerMeta').textContent = 'مرفق محفوظ';
-          body.innerHTML = '<div class="bg-white rounded-xl p-6 text-xs font-bold text-slate-700 mt-8">اضغط على "تنزيل نسخة" في الأعلى لحفظ الملف.</div>';
-        }
-      } catch (err) {
-        console.error('Viewer error:', err);
-        body.innerHTML = '<div class="bg-rose-50 text-rose-700 rounded-xl p-4 text-xs font-bold mt-8">حدث خطأ أثناء عرض الملف.</div>';
-      }
-    }
-
-    function openPdfInNewTab() {
-      if (currentViewedFile && currentViewedFile.blobUrl) {
-        window.open(currentViewedFile.blobUrl, '_blank');
-      }
-    }
-
-    function downloadViewedFileCopy() {
-      if (!currentViewedFile) return;
-      const a = document.createElement('a');
-      a.href = currentViewedFile.blobUrl || currentViewedFile.dataUrl;
-      a.download = currentViewedFile.name || 'file';
-      a.click();
-    }
-
-    function setImageZoom(scale) {
-      const img = document.getElementById('viewedImageEl');
-      if (img) {
-        img.style.width = `${Math.round(scale * 100)}%`;
-        img.style.maxWidth = scale === 1 ? '720px' : 'none';
-      }
-      const map = { 1: 'zoomBtn1', 1.5: 'zoomBtn15', 2: 'zoomBtn2' };
-      Object.entries(map).forEach(([k, id]) => {
-        const btn = document.getElementById(id);
-        if (btn) {
-          btn.className = Number(k) === scale
-            ? 'px-3 py-1 rounded-lg bg-blue-600 text-xs font-bold'
-            : 'px-3 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold';
-        }
-      });
-    }
-
-    function renderExcelInViewer(dataUrl) {
-      try {
-        const bytes = dataUrlToUint8Array(dataUrl);
-        currentWorkbook = XLSX.read(bytes, { type: 'array' });
-        const sheetNames = currentWorkbook.SheetNames || [];
-        document.getElementById('excelToolbar').classList.remove('hidden');
-        document.getElementById('excelSheetTabs').innerHTML = sheetNames.map((name, i) => `
-          <button onclick="showExcelSheet(${i})" id="sheetTab_${i}" class="px-3 py-1 rounded-lg text-xs font-bold whitespace-nowrap ${i === 0 ? 'bg-blue-600 text-white' : 'bg-white text-slate-700 border border-slate-300'}">
-            ${escapeHtml(name)}
-          </button>
-        `).join('');
-        showExcelSheet(0);
-      } catch (err) {
-        console.error(err);
-        document.getElementById('viewerBody').innerHTML = '<div class="bg-rose-50 text-rose-700 rounded-xl p-4 text-xs font-bold mt-6">تعذر تحليل ملف الإكسل.</div>';
-      }
-    }
-
-    function showExcelSheet(index) {
-      if (!currentWorkbook) return;
-      currentWorkbook.SheetNames.forEach((_, i) => {
-        const btn = document.getElementById(`sheetTab_${i}`);
-        if (btn) {
-          btn.className = i === index
-            ? 'px-3 py-1 rounded-lg text-xs font-bold whitespace-nowrap bg-blue-600 text-white'
-            : 'px-3 py-1 rounded-lg text-xs font-bold whitespace-nowrap bg-white text-slate-700 border border-slate-300';
-        }
-      });
-
-      const sheet = currentWorkbook.Sheets[currentWorkbook.SheetNames[index]];
-      const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
-      const body = document.getElementById('viewerBody');
-      const rowBadge = document.getElementById('excelRowCountBadge');
-
-      if (!rows.length) {
-        if (rowBadge) rowBadge.textContent = '0 صف';
-        body.innerHTML = '<div class="bg-white rounded-xl p-6 text-xs font-bold text-slate-500 mt-6">هذه الورقة فارغة.</div>';
-        return;
-      }
-
-      const dataRowsCount = Math.max(0, rows.length - 1);
-      if (rowBadge) rowBadge.textContent = `${dataRowsCount} صف`;
-
-      const maxCols = Math.max(...rows.map(r => r.length), 1);
-      let html = '<div class="w-full overflow-auto rounded-xl shadow-lg bg-white"><table id="activeExcelTable" class="excel-table"><tbody>';
-      rows.forEach((row, rIdx) => {
-        html += '<tr>';
-        for (let c = 0; c < maxCols; c++) {
-          const val = row[c] !== undefined ? row[c] : '';
-          html += rIdx === 0 ? `<th>${escapeHtml(val)}</th>` : `<td>${escapeHtml(val)}</td>`;
-        }
-        html += '</tr>';
-      });
-      html += '</tbody></table></div>';
-      body.innerHTML = html;
-      document.getElementById('excelSearchInput').value = '';
-    }
-
-    function filterExcelTable(query) {
-      const table = document.getElementById('activeExcelTable');
-      if (!table) return;
-      const q = query.trim().toLowerCase();
-      let visibleCount = 0;
-      table.querySelectorAll('tbody tr').forEach((tr, idx) => {
-        if (idx === 0) return;
-        const match = !q || tr.textContent.toLowerCase().includes(q);
-        tr.style.display = match ? '' : 'none';
-        if (match) visibleCount++;
-      });
-      const rowBadge = document.getElementById('excelRowCountBadge');
-      if (rowBadge) rowBadge.textContent = `${visibleCount} صف`;
-    }
-
-    function cleanupViewedFileBlob() {
-      if (currentViewedFile && currentViewedFile.blobUrl) {
-        URL.revokeObjectURL(currentViewedFile.blobUrl);
-      }
-      currentViewedFile = null;
-    }
-
-    function closeViewerModal() {
-      const modal = document.getElementById('viewerModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      document.getElementById('viewerBody').innerHTML = '';
-      currentWorkbook = null;
-      cleanupViewedFileBlob();
-    }
-
-    // =========================================================================
-    // 11) Render Section Records
-    // =========================================================================
     function renderSectionRecords() {
       if (!currentSectionId) return;
       const container = document.getElementById('recordsListContainer');
-      const query = document.getElementById('sectionSearchInput').value.trim().toLowerCase();
-      const records = getRecordsForSection(currentSectionId).filter(r => {
-        if (!query) return true;
-        return (r.title && r.title.toLowerCase().includes(query)) ||
-               (r.count && r.count.toLowerCase().includes(query)) ||
-               (r.location && r.location.toLowerCase().includes(query)) ||
-               (r.notes && r.notes.toLowerCase().includes(query));
-      });
+      const q = document.getElementById('sectionSearchInput').value.trim().toLowerCase();
 
-      if (records.length === 0) {
+      const items = allRecords.filter(r => r.sectionId === currentSectionId && !r.deleted && (
+        !q ||
+        (r.title && r.title.toLowerCase().includes(q)) ||
+        (r.count && r.count.toLowerCase().includes(q)) ||
+        (r.location && r.location.toLowerCase().includes(q)) ||
+        (r.notes && r.notes.toLowerCase().includes(q)) ||
+        (r.fileName && r.fileName.toLowerCase().includes(q))
+      ));
+
+      if (items.length === 0) {
         container.innerHTML = `
-          <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center">
-            <p class="text-xs font-bold text-slate-500">لا توجد سجلات مطابقة حالياً في هذا القسم</p>
-            ${isAdmin ? `<button onclick="openAddRecordModal()" class="mt-3 px-4 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold">+ إضافة أول سجل</button>` : ''}
+          <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center space-y-1">
+            <p class="text-xs font-extrabold text-slate-600">لا توجد سجلات أو ملفات في هذا القسم حالياً</p>
+            <p class="text-[11px] text-slate-400">${isAdmin ? 'استخدم شريط الإضافة المصغّر في الأسفل لإضافة سجل أو ملف أو صورة أو رابط' : 'سيتم عرض السجلات والملفات المضافة هنا فور تحديثها'}</p>
           </div>
         `;
         return;
       }
 
-      container.innerHTML = records.map(rec => {
-        const atts = Array.isArray(rec.attachmentsMeta) ? rec.attachmentsMeta : (rec.attachments || []);
-
-        const attsHtml = atts.length ? `
-          <div class="flex flex-wrap gap-1.5 pt-1.5">
-            ${atts.map(att => {
-              const badgeColor = att.isImage
-                ? 'bg-indigo-50 hover:bg-indigo-100 border-indigo-200 text-indigo-800'
-                : att.type === 'excel'
-                  ? 'bg-emerald-50 hover:bg-emerald-100 border-emerald-200 text-emerald-800'
-                  : 'bg-rose-50 hover:bg-rose-100 border-rose-200 text-rose-800';
-              return `
-                <button type="button" onclick="openAttachmentViewer('${rec.id}', '${att.id}')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg ${badgeColor} border text-[11px] font-bold max-w-full transition">
-                  <span>${getFileIcon(att.type)}</span>
-                  <span class="truncate max-w-[175px]">${escapeHtml(att.name)}</span>
-                  <span class="text-[10px] opacity-75">• فتح</span>
-                </button>
-              `;
-            }).join('')}
-          </div>
-        ` : '';
-
-        const adminButtonsHtml = isAdmin ? `
+      container.innerHTML = items.map(rec => {
+        const adminControls = isAdmin ? `
           <div class="flex items-center gap-1 shrink-0">
-            <button onclick="editRecord('${rec.id}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">تعديل</button>
+            ${rec.kind === 'text' ? `<button onclick="editTextRecord('${rec.id}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">تعديل</button>` : ''}
             <button onclick="deleteRecord('${rec.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold">حذف</button>
           </div>
         ` : '';
+
+        let specialActionHtml = '';
+        if (rec.kind === 'file' && rec.fileId) {
+          specialActionHtml = `
+            <button onclick="openInAppFileViewer('${rec.fileId}', '${escapeHtml(rec.fileName || rec.title)}', '${escapeHtml(rec.fileMime || '')}')" class="w-full mt-1.5 py-2 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-xs font-extrabold flex items-center justify-between gap-2">
+              <span class="truncate">📂 فتح الملف داخل التطبيق: ${escapeHtml(rec.fileName || rec.title)}</span>
+              <span class="shrink-0 text-[11px] bg-indigo-600 text-white px-2 py-0.5 rounded-lg">عرض كلي</span>
+            </button>
+          `;
+        } else if (rec.kind === 'photo' && rec.fileId) {
+          specialActionHtml = `
+            <button onclick="openInAppFileViewer('${rec.fileId}', '${escapeHtml(rec.title)}', 'image/jpeg')" class="w-full mt-1.5 py-2 px-3 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-800 text-xs font-extrabold flex items-center justify-between gap-2">
+              <span>🖼️ معاينة الصورة المقصوصة داخل التطبيق</span>
+              <span class="shrink-0 text-[11px] bg-teal-600 text-white px-2 py-0.5 rounded-lg">فتح الصورة</span>
+            </button>
+          `;
+        } else if (rec.kind === 'link' && rec.url) {
+          specialActionHtml = `
+            <div class="mt-1.5 flex items-center gap-1.5">
+              <a href="${escapeHtml(rec.url)}" target="_blank" rel="noopener noreferrer" class="flex-1 py-2 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-extrabold truncate">
+                🔗 فتح الرابط: ${escapeHtml(rec.url)}
+              </a>
+              <button onclick="copyTextSafe('${escapeHtml(rec.url)}')" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold shrink-0">نسخ</button>
+            </div>
+          `;
+        }
 
         return `
           <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-xs space-y-1.5">
             <div class="flex items-start justify-between gap-2">
               <h4 class="font-extrabold text-xs sm:text-sm text-slate-800">${escapeHtml(rec.title)}</h4>
-              ${adminButtonsHtml}
+              ${adminControls}
             </div>
             <div class="flex flex-wrap gap-1.5 text-[11px]">
               ${rec.count ? `<span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 font-bold">📊 ${escapeHtml(rec.count)}</span>` : ''}
               ${rec.location ? `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-semibold">📍 ${escapeHtml(rec.location)}</span>` : ''}
             </div>
-            ${rec.notes ? `<p class="text-xs text-slate-600 leading-relaxed pt-0.5">${escapeHtml(rec.notes)}</p>` : ''}
-            ${attsHtml}
+            ${rec.notes ? `<p class="text-xs text-slate-600 leading-relaxed whitespace-pre-line pt-0.5">${escapeHtml(rec.notes)}</p>` : ''}
+            ${specialActionHtml}
           </div>
         `;
       }).join('');
     }
 
-    // =========================================================================
-    // 12) Admin Add / Edit / Delete Operations (Works Online & Offline)
-    // =========================================================================
-    function openAddRecordModal() {
-      if (!isAdmin) return showToast('هذه العملية متاحة للأدمن فقط.', 'error');
-      document.getElementById('modalTitle').textContent = 'إضافة سجل جديد';
+    // ==================== 6. إضافة وتعديل السجلات النصية والروابط والملفات ====================
+    function openTextRecordModal(prefill = null) {
+      document.getElementById('textModalTitle').textContent = prefill ? '✨ مراجعة البيانات المستخرجة' : '📝 إضافة سجل جديد';
       document.getElementById('editRecordId').value = '';
-      document.getElementById('recordForm').reset();
-      pendingFiles = [];
-      removedFileIds = [];
-      renderPendingAttachments();
-      const modal = document.getElementById('recordModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      document.getElementById('fieldTitle').value = prefill ? (prefill.title || '') : '';
+      document.getElementById('fieldCount').value = prefill ? (prefill.count || '') : '';
+      document.getElementById('fieldLocation').value = prefill ? (prefill.location || '') : '';
+      document.getElementById('fieldNotes').value = prefill ? (prefill.notes || '') : '';
+      openModal('textRecordModal');
     }
 
-    function editRecord(recordId) {
-      if (!isAdmin) return showToast('هذه العملية متاحة للأدمن فقط.', 'error');
-      const rec = allRecordsById[recordId];
+    function editTextRecord(id) {
+      const rec = allRecords.find(r => r.id === id);
       if (!rec) return;
-      document.getElementById('modalTitle').textContent = 'تعديل السجل';
+      document.getElementById('textModalTitle').textContent = '✏️ تعديل السجل';
       document.getElementById('editRecordId').value = rec.id;
       document.getElementById('fieldTitle').value = rec.title || '';
       document.getElementById('fieldCount').value = rec.count || '';
       document.getElementById('fieldLocation').value = rec.location || '';
       document.getElementById('fieldNotes').value = rec.notes || '';
-      const existingAtts = Array.isArray(rec.attachmentsMeta) ? rec.attachmentsMeta : (rec.attachments || []);
-      pendingFiles = existingAtts.map(a => ({ ...a, isNew: false }));
-      removedFileIds = [];
-      renderPendingAttachments();
-      const modal = document.getElementById('recordModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      openModal('textRecordModal');
     }
 
-    function closeRecordModal() {
-      const modal = document.getElementById('recordModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    async function saveRecord(e) {
+    async function saveTextRecord(e) {
       e.preventDefault();
-      if (!isAdmin || !currentSectionId) return;
-
       const editId = document.getElementById('editRecordId').value;
-      const submitBtn = document.getElementById('saveRecordSubmitBtn');
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'جاري الحفظ...';
+      const existing = editId ? allRecords.find(r => r.id === editId) : null;
+      const rec = {
+        id: editId || ('rec_' + Date.now()),
+        sectionId: currentSectionId,
+        kind: 'text',
+        title: document.getElementById('fieldTitle').value.trim(),
+        count: document.getElementById('fieldCount').value.trim(),
+        location: document.getElementById('fieldLocation').value.trim(),
+        notes: document.getElementById('fieldNotes').value.trim(),
+        deleted: false
+      };
+      if (existing && existing.fileId) rec.fileId = existing.fileId;
+      closeTopLayer();
+      await persistAndSyncRecord(rec);
+    }
 
-      try {
-        const queue = getPendingAttachmentQueue();
+    function openAddFileModal() {
+      document.getElementById('fileRecordTitle').value = '';
+      document.getElementById('fileRecordNotes').value = '';
+      document.getElementById('directFileInput').value = '';
+      document.getElementById('selectedFileNameBadge').classList.add('hidden');
+      openModal('addFileModal');
+    }
 
-        // 1. Save new attachments locally in IndexedDB and queue/upload chunks to Firestore
-        for (const f of pendingFiles) {
-          if (f.isNew && f.dataUrl) {
-            await idbSaveAttachment({
-              id: f.id,
-              name: f.name,
-              type: f.type,
-              isImage: !!f.isImage,
-              totalChunks: f.totalChunks || 1,
-              dataUrl: f.dataUrl
-            });
-
-            uploadChunkedAttachmentToFirestore(f);
-            if (!navigator.onLine && !queue.includes(f.id)) {
-              queue.push(f.id);
-            }
-          }
+    function previewSelectedFileName(input) {
+      const file = input.files && input.files[0];
+      const badge = document.getElementById('selectedFileNameBadge');
+      if (file) {
+        badge.textContent = `✅ تم اختيار: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+        badge.classList.remove('hidden');
+        if (!document.getElementById('fileRecordTitle').value.trim()) {
+          document.getElementById('fileRecordTitle').value = file.name.replace(/\.[^/.]+$/, '');
         }
-        localStorage.setItem(PENDING_ATTACHMENT_QUEUE_KEY, JSON.stringify(queue));
-
-        // 2. Remove deleted attachments
-        for (const oldAtt of removedFileIds) {
-          await idbDeleteAttachment(oldAtt.id);
-          deleteChunkedAttachmentFromFirestore(oldAtt);
-        }
-
-        // 3. Build individual record document
-        const attachmentsMeta = pendingFiles.map(f => ({
-          id: f.id,
-          name: f.name,
-          type: f.type,
-          isImage: !!f.isImage,
-          totalChunks: f.totalChunks || 1
-        }));
-
-        const now = Date.now();
-        const existingRec = editId ? allRecordsById[editId] : null;
-        const recordId = editId || ('rec_' + now + '_' + Math.random().toString(36).slice(2, 6));
-
-        const recordObj = {
-          id: recordId,
-          sectionId: currentSectionId,
-          title: document.getElementById('fieldTitle').value.trim(),
-          count: document.getElementById('fieldCount').value.trim(),
-          location: document.getElementById('fieldLocation').value.trim(),
-          notes: document.getElementById('fieldNotes').value.trim(),
-          attachmentsMeta,
-          createdAt: existingRec ? (existingRec.createdAt || now) : now,
-          updatedAt: now
-        };
-
-        // Update local memory & IndexedDB immediately (0ms offline-first)
-        allRecordsById[recordId] = recordObj;
-        await idbReplaceAllRecords(Object.values(allRecordsById));
-
-        // Write individual document to Firestore (queues automatically when offline)
-        firestoreDb.collection(RECORDS_COLLECTION).doc(recordId).set(recordObj, { merge: true }).catch(() => {});
-
-        closeRecordModal();
-        refreshAllViews();
-        updateConnectionAndSyncBadge();
-
-        if (navigator.onLine) {
-          showToast('تم الحفظ والمزامنة الفورية مع جميع الأجهزة ✓', 'success');
-        } else {
-          showToast('تم الحفظ محلياً (أوفلاين) — ستتم المزامنة تلقائياً عند توفر الإنترنت.', 'warn');
-        }
-      } catch (err) {
-        console.error('Save error:', err);
-        showToast('حدث خطأ أثناء حفظ السجل.', 'error');
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'حفظ ومزامنة';
       }
     }
 
-    async function deleteRecord(recordId) {
-      if (!isAdmin || !currentSectionId) return;
-      const ok = await customConfirm('هل أنت متأكد من حذف هذا السجل نهائياً؟');
+    async function saveUploadedFileRecord(e) {
+      e.preventDefault();
+      const fileInput = document.getElementById('directFileInput');
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+
+      const fileId = 'file_' + Date.now();
+      const filePayload = {
+        id: fileId,
+        name: file.name,
+        mime: file.type || 'application/octet-stream',
+        data: dataUrl
+      };
+
+      const rec = {
+        id: 'rec_' + Date.now(),
+        sectionId: currentSectionId,
+        kind: 'file',
+        title: document.getElementById('fileRecordTitle').value.trim(),
+        notes: document.getElementById('fileRecordNotes').value.trim(),
+        fileId: fileId,
+        fileName: file.name,
+        fileMime: file.type || '',
+        deleted: false
+      };
+
+      closeTopLayer();
+      await persistAndSyncRecord(rec, filePayload);
+    }
+
+    function openAddLinkModal() {
+      document.getElementById('linkTitleInput').value = '';
+      document.getElementById('linkUrlInput').value = '';
+      document.getElementById('linkNotesInput').value = '';
+      openModal('addLinkModal');
+    }
+
+    async function saveLinkRecord(e) {
+      e.preventDefault();
+      let rawUrl = document.getElementById('linkUrlInput').value.trim();
+      if (rawUrl && !/^https?:\/\//i.test(rawUrl)) rawUrl = 'https://' + rawUrl;
+      const rec = {
+        id: 'rec_' + Date.now(),
+        sectionId: currentSectionId,
+        kind: 'link',
+        title: document.getElementById('linkTitleInput').value.trim(),
+        url: rawUrl,
+        notes: document.getElementById('linkNotesInput').value.trim(),
+        deleted: false
+      };
+      closeTopLayer();
+      await persistAndSyncRecord(rec);
+    }
+
+    async function deleteRecord(id) {
+      const ok = await showConfirmBox('هل تريد حذف هذا العنصر من قاعدة البيانات نهائياً؟');
       if (!ok) return;
+      const rec = allRecords.find(r => r.id === id);
+      if (!rec) return;
+      rec.deleted = true;
+      if (rec.fileId) await idbDelete('files', rec.fileId);
+      await persistAndSyncRecord(rec);
+    }
+
+    // ==================== 7. أداة قص الصورة التفاعلية (Cropper) ====================
+    let cropImgObj = null;
+    let cropModeTarget = 'photo';
+    let cropBox = { x: 20, y: 20, w: 200, h: 200 };
+    let activeDragHandle = null;
+    let dragStart = { x: 0, y: 0 };
+
+    function openPhotoSourceModal() {
+      document.getElementById('cameraPhotoInput').value = '';
+      document.getElementById('galleryPhotoInput').value = '';
+      openModal('photoSourceModal');
+    }
+
+    function startCropWorkflow(input, mode) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      cropModeTarget = mode;
+
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          cropImgObj = img;
+          if (layerStack.length > 0 && layerStack[layerStack.length - 1] === 'photoSourceModal') {
+            closeTopLayer();
+          }
+          const titleWrap = document.getElementById('cropTitleFieldWrap');
+          if (mode === 'photo') {
+            titleWrap.classList.remove('hidden');
+            document.getElementById('croppedPhotoTitleInput').value = '';
+          } else {
+            titleWrap.classList.add('hidden');
+          }
+          openModal('cropModal');
+          setupCropCanvas();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function setupCropCanvas() {
+      const canvas = document.getElementById('cropCanvas');
+      const maxW = Math.min(window.innerWidth - 48, 440);
+      const maxH = Math.round(window.innerHeight * 0.52);
+      const scale = Math.min(maxW / cropImgObj.width, maxH / cropImgObj.height, 1);
+
+      canvas.width = Math.round(cropImgObj.width * scale);
+      canvas.height = Math.round(cropImgObj.height * scale);
+      resetCropBox();
+    }
+
+    function resetCropBox() {
+      const canvas = document.getElementById('cropCanvas');
+      const padX = Math.round(canvas.width * 0.08);
+      const padY = Math.round(canvas.height * 0.08);
+      cropBox = {
+        x: padX,
+        y: padY,
+        w: canvas.width - padX * 2,
+        h: canvas.height - padY * 2
+      };
+      drawCropCanvas();
+    }
+
+    function rotateCropImage() {
+      if (!cropImgObj) return;
+      const off = document.createElement('canvas');
+      off.width = cropImgObj.height;
+      off.height = cropImgObj.width;
+      const ctx = off.getContext('2d');
+      ctx.translate(off.width / 2, off.height / 2);
+      ctx.rotate(Math.PI / 2);
+      ctx.drawImage(cropImgObj, -cropImgObj.width / 2, -cropImgObj.height / 2);
+
+      const rotatedImg = new Image();
+      rotatedImg.onload = () => {
+        cropImgObj = rotatedImg;
+        setupCropCanvas();
+      };
+      rotatedImg.src = off.toDataURL('image/jpeg', 0.92);
+    }
+
+    function drawCropCanvas() {
+      const canvas = document.getElementById('cropCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(cropImgObj, 0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+      ctx.fillRect(0, 0, canvas.width, cropBox.y);
+      ctx.fillRect(0, cropBox.y + cropBox.h, canvas.width, canvas.height - (cropBox.y + cropBox.h));
+      ctx.fillRect(0, cropBox.y, cropBox.x, cropBox.h);
+      ctx.fillRect(cropBox.x + cropBox.w, cropBox.y, canvas.width - (cropBox.x + cropBox.w), cropBox.h);
+
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(cropBox.x, cropBox.y, cropBox.w, cropBox.h);
+
+      const handles = [
+        [cropBox.x, cropBox.y],
+        [cropBox.x + cropBox.w, cropBox.y],
+        [cropBox.x, cropBox.y + cropBox.h],
+        [cropBox.x + cropBox.w, cropBox.y + cropBox.h]
+      ];
+      ctx.fillStyle = '#ffffff';
+      handles.forEach(([hx, hy]) => {
+        ctx.beginPath();
+        ctx.arc(hx, hy, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      });
+    }
+
+    (function bindCropTouchEvents() {
+      const canvas = document.getElementById('cropCanvas');
+      const getPos = e => {
+        const rect = canvas.getBoundingClientRect();
+        const t = e.touches ? e.touches[0] : e;
+        return { x: t.clientX - rect.left, y: t.clientY - rect.top };
+      };
+
+      const onStart = e => {
+        const p = getPos(e);
+        const r = 24;
+        if (Math.hypot(p.x - cropBox.x, p.y - cropBox.y) < r) activeDragHandle = 'tl';
+        else if (Math.hypot(p.x - (cropBox.x + cropBox.w), p.y - cropBox.y) < r) activeDragHandle = 'tr';
+        else if (Math.hypot(p.x - cropBox.x, p.y - (cropBox.y + cropBox.h)) < r) activeDragHandle = 'bl';
+        else if (Math.hypot(p.x - (cropBox.x + cropBox.w), p.y - (cropBox.y + cropBox.h)) < r) activeDragHandle = 'br';
+        else if (p.x > cropBox.x && p.x < cropBox.x + cropBox.w && p.y > cropBox.y && p.y < cropBox.y + cropBox.h) {
+          activeDragHandle = 'move';
+          dragStart = { x: p.x - cropBox.x, y: p.y - cropBox.y };
+        }
+      };
+
+      const onMove = e => {
+        if (!activeDragHandle) return;
+        e.preventDefault();
+        const p = getPos(e);
+        const minSize = 40;
+        if (activeDragHandle === 'move') {
+          cropBox.x = Math.max(0, Math.min(canvas.width - cropBox.w, p.x - dragStart.x));
+          cropBox.y = Math.max(0, Math.min(canvas.height - cropBox.h, p.y - dragStart.y));
+        } else if (activeDragHandle === 'tl') {
+          const right = cropBox.x + cropBox.w, bottom = cropBox.y + cropBox.h;
+          cropBox.x = Math.max(0, Math.min(right - minSize, p.x));
+          cropBox.y = Math.max(0, Math.min(bottom - minSize, p.y));
+          cropBox.w = right - cropBox.x;
+          cropBox.h = bottom - cropBox.y;
+        } else if (activeDragHandle === 'tr') {
+          const bottom = cropBox.y + cropBox.h;
+          cropBox.w = Math.max(minSize, Math.min(canvas.width - cropBox.x, p.x - cropBox.x));
+          cropBox.y = Math.max(0, Math.min(bottom - minSize, p.y));
+          cropBox.h = bottom - cropBox.y;
+        } else if (activeDragHandle === 'bl') {
+          const right = cropBox.x + cropBox.w;
+          cropBox.x = Math.max(0, Math.min(right - minSize, p.x));
+          cropBox.w = right - cropBox.x;
+          cropBox.h = Math.max(minSize, Math.min(canvas.height - cropBox.y, p.y - cropBox.y));
+        } else if (activeDragHandle === 'br') {
+          cropBox.w = Math.max(minSize, Math.min(canvas.width - cropBox.x, p.x - cropBox.x));
+          cropBox.h = Math.max(minSize, Math.min(canvas.height - cropBox.y, p.y - cropBox.y));
+        }
+        drawCropCanvas();
+      };
+
+      const onEnd = () => { activeDragHandle = null; };
+      canvas.addEventListener('mousedown', onStart);
+      canvas.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onEnd);
+      canvas.addEventListener('touchstart', onStart, { passive: false });
+      canvas.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('touchend', onEnd);
+    })();
+
+    async function confirmCropAction() {
+      const canvas = document.getElementById('cropCanvas');
+      const scaleX = cropImgObj.width / canvas.width;
+      const scaleY = cropImgObj.height / canvas.height;
+
+      const out = document.createElement('canvas');
+      out.width = Math.round(cropBox.w * scaleX);
+      out.height = Math.round(cropBox.h * scaleY);
+      out.getContext('2d').drawImage(
+        cropImgObj,
+        Math.round(cropBox.x * scaleX),
+        Math.round(cropBox.y * scaleY),
+        out.width,
+        out.height,
+        0, 0, out.width, out.height
+      );
+
+      const croppedDataUrl = out.toDataURL('image/jpeg', 0.85);
+      closeTopLayer();
+
+      if (cropModeTarget === 'photo') {
+        const customTitle = document.getElementById('croppedPhotoTitleInput').value.trim();
+        const fileId = 'img_' + Date.now();
+        const filePayload = {
+          id: fileId,
+          name: (customTitle || 'صورة_مرفقة') + '.jpg',
+          mime: 'image/jpeg',
+          data: croppedDataUrl
+        };
+        const rec = {
+          id: 'rec_' + Date.now(),
+          sectionId: currentSectionId,
+          kind: 'photo',
+          title: customTitle || ('صورة موثقة - ' + new Date().toLocaleDateString('ar-EG')),
+          location: new Date().toISOString().slice(0, 10),
+          fileId: fileId,
+          fileName: filePayload.name,
+          fileMime: 'image/jpeg',
+          deleted: false
+        };
+        await persistAndSyncRecord(rec, filePayload);
+      } else if (cropModeTarget === 'ai') {
+        await runSmartAIExtraction(croppedDataUrl);
+      }
+    }
+
+    // ==================== 8. التعبئة الذكية (Flash Lite 3.1 / 3.8) ====================
+    function openSmartAIModal() {
+      document.getElementById('aiCameraInput').value = '';
+      document.getElementById('aiGalleryInput').value = '';
+      document.getElementById('aiProcessingStatus').classList.add('hidden');
+      openModal('smartAIModal');
+    }
+
+    function highlightAiRadio(radio) {
+      document.querySelectorAll('input[name="aiModelChoice"]').forEach(r => {
+        const box = r.closest('label');
+        if (r.checked) {
+          box.className = 'cursor-pointer border-2 border-purple-500 bg-purple-50 rounded-xl p-2.5 text-center';
+        } else {
+          box.className = 'cursor-pointer border-2 border-slate-200 bg-slate-50 rounded-xl p-2.5 text-center';
+        }
+      });
+    }
+
+    async function runSmartAIExtraction(croppedDataUrl) {
+      const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+
+      const mode = document.querySelector('input[name="aiModelChoice"]:checked')?.value || 'printed';
+      const primaryModel = mode === 'handwritten' ? 'gemini-3.8-flash-lite-preview' : 'gemini-3.1-flash-lite-preview';
+      const fallbackModel = 'gemini-3.1-flash-lite-preview';
+
+      const statusBox = document.getElementById('aiProcessingStatus');
+      const modelLabel = document.getElementById('aiModelUsedLabel');
+      statusBox.classList.remove('hidden');
+      modelLabel.textContent = mode === 'handwritten' ? 'النموذج المستخدم: Flash Lite 3.8 (خط يدوي)' : 'النموذج المستخدم: Flash Lite 3.1 (خط طباعي)';
+
+      const sec = SECTIONS.find(s => s.id === currentSectionId);
+      const base64Data = croppedDataUrl.split(',')[1];
+      const promptText = `أنت مساعد إداري دقيق لنظام قاعدة بيانات منطقة شرق غزة. القسم الحالي هو: "${sec ? sec.name : ''}".
+اقرأ النص الموجود في الصورة بدقة تامة (سواء كان مطبوعاً أو بخط اليد) وقم بتفريغه طباعياً وتنظيمه في كائن JSON فقط بالصيغة التالية دون أي نص إضافي:
+{
+  "title": "عنوان مناسب ومختصر للسجل حسب القسم",
+  "count": "العدد أو الرقم الإجمالي المستخرج إن وجد أو فارغ",
+  "location": "الموقع أو المركز أو التاريخ المستخرج إن وجد أو فارغ",
+  "notes": "النص الكامل المستخرج والمرتب طباعياً بوضوح"
+}`;
 
       try {
-        const target = allRecordsById[recordId];
-        if (target) {
-          const atts = Array.isArray(target.attachmentsMeta) ? target.attachmentsMeta : (target.attachments || []);
-          for (const att of atts) {
-            await idbDeleteAttachment(att.id);
-            deleteChunkedAttachmentFromFirestore(att);
+        let resultJson = await callGeminiModel(apiKey, primaryModel, base64Data, promptText);
+        if (!resultJson && primaryModel !== fallbackModel) {
+          resultJson = await callGeminiModel(apiKey, fallbackModel, base64Data, promptText);
+        }
+
+        statusBox.classList.add('hidden');
+        closeTopLayer();
+
+        if (!resultJson) {
+          showToast('يرجى إدخال مفتاح (Gemini API Key) من الإعدادات ⚙️ ثم المحاولة.', 'warn');
+          openSettingsModal();
+          return;
+        }
+
+        openTextRecordModal(resultJson);
+        showToast('تم استخراج البيانات وتفريغها بنجاح ✨', 'success');
+      } catch (err) {
+        statusBox.classList.add('hidden');
+        showToast('تعذر الاتصال بالذكاء الاصطناعي — تحقق من الشبكة أو المفتاح.', 'error');
+      }
+    }
+
+    async function callGeminiModel(apiKey, modelName, base64Data, promptText) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{
+            parts: [
+              { text: promptText },
+              { inlineData: { mimeType: 'image/jpeg', data: base64Data } }
+            ]
+          }],
+          generationConfig: { temperature: 0.1 }
+        })
+      });
+      if (!res.ok) return null;
+      const data = await res.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const cleaned = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
+      try {
+        return JSON.parse(cleaned);
+      } catch (e) {
+        return { title: 'تقرير مستخرج بالذكاء الاصطناعي', count: '', location: '', notes: rawText };
+      }
+    }
+
+    // ==================== 9. العارض الداخلي الشامل للملفات (Excel / PDF / الصور) ====================
+    async function openInAppFileViewer(fileId, title, mimeHint) {
+      openModal('inAppViewerModal');
+      document.getElementById('viewerFileTitle').textContent = title;
+      const body = document.getElementById('viewerContentBody');
+      const extra = document.getElementById('viewerToolbarExtra');
+      extra.innerHTML = '';
+      body.innerHTML = '<div class="py-12 text-xs font-extrabold text-slate-600 animate-pulse">⏳ جاري تحميل الملف وعرضه داخل التطبيق...</div>';
+
+      const fileObj = await fetchFileFromLocalOrCloud(fileId);
+      if (!fileObj || !fileObj.data) {
+        body.innerHTML = '<div class="py-12 text-xs font-bold text-rose-600">تعذر العثور على بيانات الملف. تأكد من الاتصال بالإنترنت للمزامنة.</div>';
+        return;
+      }
+
+      const mime = (fileObj.mime || mimeHint || '').toLowerCase();
+      const name = (fileObj.name || title || '').toLowerCase();
+
+      // 1. عرض الصور
+      if (mime.startsWith('image/') || name.match(/\.(jpg|jpeg|png|gif|webp)$/)) {
+        body.innerHTML = `<img src="${fileObj.data}" alt="${escapeHtml(title)}" class="max-w-full max-h-full object-contain rounded-xl shadow-md bg-white" />`;
+        return;
+      }
+
+      // 2. عرض ملفات Excel و CSV داخل التطبيق
+      if (name.match(/\.(xlsx|xls|csv)$/) || mime.includes('spreadsheet') || mime.includes('excel') || mime.includes('csv')) {
+        try {
+          const base64 = fileObj.data.split(',')[1];
+          const wb = XLSX.read(base64, { type: 'base64' });
+          const renderSheet = sheetName => {
+            const ws = wb.Sheets[sheetName];
+            const htmlTable = XLSX.utils.sheet_to_html(ws);
+            body.innerHTML = `<div class="w-full bg-white rounded-xl p-2 shadow-xs overflow-auto excel-table-wrap" dir="rtl">${htmlTable}</div>`;
+          };
+          if (wb.SheetNames.length > 1) {
+            const sel = document.createElement('select');
+            sel.className = 'bg-slate-800 text-white text-[11px] font-bold rounded-lg px-2 py-1 border border-slate-600';
+            wb.SheetNames.forEach(sn => {
+              const opt = document.createElement('option');
+              opt.value = sn;
+              opt.textContent = sn;
+              sel.appendChild(opt);
+            });
+            sel.onchange = () => renderSheet(sel.value);
+            extra.appendChild(sel);
+          }
+          renderSheet(wb.SheetNames[0]);
+        } catch (err) {
+          body.innerHTML = `<div class="p-4 text-xs text-rose-600 font-bold">تعذر قراءة جدول الإكسل: ${escapeHtml(err.message)}</div>`;
+        }
+        return;
+      }
+
+      // 3. عرض ملفات PDF صفحة بصفحة داخل التطبيق باستخدام PDF.js
+      if (mime === 'application/pdf' || name.endsWith('.pdf')) {
+        try {
+          pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          const base64 = fileObj.data.split(',')[1];
+          const binary = atob(base64);
+          const bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+
+          const pdfDoc = await pdfjsLib.getDocument({ data: bytes }).promise;
+          body.innerHTML = `<div id="pdfPagesContainer" class="w-full flex flex-col items-center gap-3"></div>`;
+          const pagesWrap = document.getElementById('pdfPagesContainer');
+
+          for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
+            const page = await pdfDoc.getPage(pageNum);
+            const unscaledViewport = page.getViewport({ scale: 1 });
+            const targetWidth = Math.min(window.innerWidth - 36, 760);
+            const scale = (targetWidth / unscaledViewport.width) * 1.4;
+            const viewport = page.getViewport({ scale });
+
+            const canvas = document.createElement('canvas');
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+            canvas.style.width = Math.min(window.innerWidth - 36, 760) + 'px';
+            canvas.style.height = 'auto';
+            canvas.className = 'bg-white rounded-lg shadow-md';
+
+            pagesWrap.appendChild(canvas);
+            await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+          }
+        } catch (err) {
+          body.innerHTML = `<div class="p-4 text-xs text-rose-600 font-bold">تعذر عرض ملف PDF: ${escapeHtml(err.message)}</div>`;
+        }
+        return;
+      }
+
+      // 4. عرض الملفات النصية أو غيرها داخل التطبيق
+      try {
+        const base64 = fileObj.data.split(',')[1];
+        const decodedText = decodeURIComponent(escape(atob(base64)));
+        body.innerHTML = `<pre class="w-full bg-white p-4 rounded-xl text-xs whitespace-pre-wrap text-slate-800">${escapeHtml(decodedText)}</pre>`;
+      } catch (e) {
+        body.innerHTML = `
+          <div class="bg-white rounded-2xl p-6 text-center space-y-3 my-auto">
+            <p class="text-xs font-extrabold text-slate-700">تم حفظ الملف (${escapeHtml(fileObj.name)}) بنجاح داخل التطبيق.</p>
+            <a href="${fileObj.data}" download="${escapeHtml(fileObj.name)}" class="inline-block px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">حفظ نسخة على الجهاز</a>
+          </div>
+        `;
+      }
+    }
+
+    // ==================== 10. النسخ الاحتياطي والاستعادة (Backup & Restore) ====================
+    function openBackupExportModal() {
+      const today = new Date().toISOString().slice(0, 10);
+      document.getElementById('backupCustomFileName').value = `نسخة_احتياطية_شرق_غزة_${today}.json`;
+      openModal('backupExportModal');
+    }
+
+    async function executeBackupSave(targetMode) {
+      let fileName = document.getElementById('backupCustomFileName').value.trim() || 'east_gaza_backup.json';
+      if (!fileName.toLowerCase().endsWith('.json')) fileName += '.json';
+
+      const allFiles = await idbGetAll('files');
+      const backupPayload = {
+        app: 'EastGazaDatabase',
+        exportedAt: new Date().toISOString(),
+        records: allRecords,
+        files: allFiles
+      };
+
+      const jsonStr = JSON.stringify(backupPayload);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+
+      if (targetMode === 'device' && window.showSaveFilePicker) {
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: fileName,
+            types: [{ description: 'JSON Backup File', accept: { 'application/json': ['.json'] } }]
+          });
+          const writable = await handle.createWritable();
+          await writable.write(blob);
+          await writable.close();
+          closeTopLayer();
+          showToast('تم حفظ النسخة الاحتياطية في المجلد المختار ✓', 'success');
+          return;
+        } catch (e) {
+          if (e.name === 'AbortError') return;
+        }
+      }
+
+      if (targetMode === 'share' && navigator.canShare) {
+        const fileObj = new File([blob], fileName, { type: 'application/json' });
+        if (navigator.canShare({ files: [fileObj] })) {
+          try {
+            await navigator.share({ title: fileName, files: [fileObj] });
+            closeTopLayer();
+            showToast('تمت مشاركة النسخة الاحتياطية بنجاح ✓', 'success');
+            return;
+          } catch (e) {
+            if (e.name === 'AbortError') return;
+          }
+        }
+      }
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      a.click();
+      URL.revokeObjectURL(url);
+      closeTopLayer();
+      showToast(`تم حفظ النسخة الاحتياطية "${fileName}" ✓`, 'success');
+    }
+
+    function triggerBackupRestorePicker() {
+      const inp = document.getElementById('restoreBackupFileInput');
+      inp.value = '';
+      inp.click();
+    }
+
+    async function handleRestoreBackupFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        if (!parsed || !Array.isArray(parsed.records)) {
+          showToast('ملف النسخة الاحتياطية غير صالح.', 'error');
+          return;
+        }
+
+        const ok = await showConfirmBox(
+          `تحتوي النسخة الاحتياطية على (${parsed.records.length}) سجل و (${(parsed.files || []).length}) ملف.\nهل تريد استعادتها ومزامنتها لجميع الأجهزة؟`
+        );
+        if (!ok) return;
+
+        if (Array.isArray(parsed.files)) {
+          for (const f of parsed.files) {
+            await idbPut('files', f);
           }
         }
 
-        delete allRecordsById[recordId];
-        await idbReplaceAllRecords(Object.values(allRecordsById));
-        firestoreDb.collection(RECORDS_COLLECTION).doc(recordId).delete().catch(() => {});
+        for (const rec of parsed.records) {
+          rec.synced = false;
+          await idbPut('records', rec);
+          const idx = allRecords.findIndex(r => r.id === rec.id);
+          if (idx === -1) allRecords.push(rec);
+          else allRecords[idx] = rec;
+        }
 
-        refreshAllViews();
-        updateConnectionAndSyncBadge();
-        showToast(navigator.onLine ? 'تم حذف السجل ومزامنة الحذف ✓' : 'تم الحذف محلياً وسيُزامَن عند الاتصال بالإنترنت.', 'info');
+        renderSidebar();
+        renderCompactGrid();
+        if (currentSectionId) renderSectionRecords();
+        await flushUnsyncedRecords();
+        showToast('تمت استعادة النسخة الاحتياطية ومزامنتها بنجاح ✓', 'success');
       } catch (err) {
-        console.error('Delete error:', err);
-        showToast('حدث خطأ أثناء الحذف.', 'error');
+        showToast('تعذر قراءة ملف النسخة الاحتياطية.', 'error');
       }
     }
 
-    // =========================================================================
-    // 13) Settings Modal & CSV Export
-    // =========================================================================
+    // ==================== 11. الإعدادات والتصدير CSV ====================
     function openSettingsModal() {
-      const modal = document.getElementById('settingsModal');
-      document.getElementById('firebaseConfigInput').value = localStorage.getItem(FB_OVERRIDE_KEY) || '';
-      refreshAllViews();
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      document.getElementById('geminiApiKeyInput').value = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
+      openModal('settingsModal');
     }
 
-    function closeSettingsModal() {
-      const modal = document.getElementById('settingsModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
+    function saveSystemSettings() {
+      const key = document.getElementById('geminiApiKeyInput').value.trim();
+      if (key) localStorage.setItem(GEMINI_KEY_STORAGE, key);
+      else localStorage.removeItem(GEMINI_KEY_STORAGE);
 
-    async function forceManualSync() {
-      if (!navigator.onLine) {
-        showToast('لا يوجد اتصال بالإنترنت حالياً — البيانات محفوظة بأمان على الجهاز.', 'warn');
-        return;
+      if (isAdmin && firestoreDb && navigator.onLine) {
+        firestoreDb.collection('east_gaza_config').doc('ai').set({
+          geminiApiKey: key,
+          updatedAt: Date.now()
+        }, { merge: true }).catch(() => {});
       }
-      showToast('جاري التحقق من المزامنة السحابية...', 'info');
-      await flushPendingAttachmentQueue();
-      try {
-        await firestoreDb.waitForPendingWrites();
-        hasPendingFirestoreWrites = false;
-        updateConnectionAndSyncBadge(0);
-        showToast('جميع البيانات والمرفقات متزامنة بالكامل ✓', 'success');
-      } catch (e) {
-        showToast('تمت محاولة المزامنة.', 'info');
-      }
-    }
 
-    function updateCustomAdminPassword() {
-      if (!isAdmin) return;
-      const val = document.getElementById('newAdminPassInput').value.trim();
-      if (val.length < 4) {
-        showToast('يجب أن تتكون كلمة المرور من 4 أحرف على الأقل.', 'error');
-        return;
-      }
-      localStorage.setItem(ADMIN_PASS_STORAGE_KEY, val);
-      document.getElementById('newAdminPassInput').value = '';
-      showToast('تم تحديث كلمة مرور الأدمن بنجاح ✓', 'success');
-    }
-
-    function saveFirebaseConfigOverride() {
-      const raw = document.getElementById('firebaseConfigInput').value.trim();
-      try {
-        const parsed = JSON.parse(raw);
-        if (!parsed.apiKey || !parsed.projectId) throw new Error('Invalid');
-        localStorage.setItem(FB_OVERRIDE_KEY, JSON.stringify(parsed));
-        location.reload();
-      } catch (e) {
-        showToast('صيغة JSON غير صحيحة.', 'error');
-      }
-    }
-
-    function resetFirebaseConfigOverride() {
-      localStorage.removeItem(FB_OVERRIDE_KEY);
-      location.reload();
+      closeTopLayer();
+      showToast('تم حفظ الإعدادات بنجاح ✓', 'success');
     }
 
     function exportCurrentSectionCSV() {
       if (!currentSectionId) return;
       const sec = SECTIONS.find(s => s.id === currentSectionId);
-      const rows = [['القسم', 'الاسم / العنوان', 'العدد / الرقم', 'الموقع / التاريخ', 'ملاحظات', 'عدد المرفقات']];
-      getRecordsForSection(currentSectionId).forEach(r => {
-        const atts = Array.isArray(r.attachmentsMeta) ? r.attachmentsMeta : (r.attachments || []);
-        rows.push([sec.name, r.title, r.count, r.location, r.notes, atts.length]);
+      const rows = [['القسم', 'النوع', 'العنوان', 'العدد', 'الموقع / التاريخ', 'ملاحظات / رابط']];
+      allRecords.filter(r => r.sectionId === currentSectionId && !r.deleted).forEach(r => {
+        rows.push([sec.name, r.kind || 'text', r.title, r.count, r.location, r.url || r.notes]);
       });
       downloadCSV(rows, `east_gaza_${sec.id}.csv`);
     }
 
     function exportAllCSV() {
-      const rows = [['الترتيب', 'القسم', 'الاسم / العنوان', 'العدد / الرقم', 'الموقع / التاريخ', 'ملاحظات', 'عدد المرفقات']];
+      const rows = [['الترتيب', 'القسم', 'النوع', 'العنوان', 'العدد', 'الموقع / التاريخ', 'ملاحظات / رابط']];
       SECTIONS.forEach(sec => {
-        getRecordsForSection(sec.id).forEach(r => {
-          const atts = Array.isArray(r.attachmentsMeta) ? r.attachmentsMeta : (r.attachments || []);
-          rows.push([sec.order, sec.name, r.title, r.count, r.location, r.notes, atts.length]);
+        allRecords.filter(r => r.sectionId === sec.id && !r.deleted).forEach(r => {
+          rows.push([sec.order, sec.name, r.kind || 'text', r.title, r.count, r.location, r.url || r.notes]);
         });
       });
       downloadCSV(rows, 'east_gaza_full_database.csv');
@@ -1725,16 +1889,18 @@
       return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
-    // =========================================================================
-    // 14) Boot Sequence (0ms Offline Render -> IndexedDB -> Firestore Sync)
-    // =========================================================================
-    hydrateFromLocalStorageSync();
-    updateAdminUI();
-    refreshAllViews();
-    updateConnectionAndSyncBadge();
-    registerOfflineServiceWorker();
-    hydrateFromIndexedDB();
-    initFirestoreOfflineFirst();
+    // ==================== 12. التشغيل عند الفتح ====================
+    (async function bootstrapApp() {
+      initNavigationGuard();
+      updateAdminUI();
+      document.getElementById('geminiApiKeyInput').value = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
+      await openIndexedDB();
+      allRecords = await idbGetAll('records');
+      allRecords = allRecords.filter(r => !r.deleted);
+      renderSidebar();
+      renderCompactGrid();
+      initCloudSync();
+    })();
   </script>
 </body>
 </html>
