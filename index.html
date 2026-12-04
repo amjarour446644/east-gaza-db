@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#13315c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>منطقة شرق غزة - نظام إدارة قاعدة البيانات الموحدة</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- مكتبات عرض وتحرير Excel و Word و PDF داخل التطبيق -->
@@ -19,7 +21,7 @@
     * { font-family: 'Cairo', sans-serif; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       background-color: #e9eef5;
-      background-image: radial-gradient(circle at top center, #f2f6fc 0%, #e4ebf5 100%);
+      background-image: radial-gradient(circle at top center, #f4f7fc 0%, #e3eaf4 100%);
       color: #1e293b;
       margin: 0;
       padding: 0;
@@ -30,13 +32,13 @@
     ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 999px; }
     .drawer-transition { transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
 
-    /* نظام البطاقات والأزرار البارزة ثلاثية الأبعاد (Tactile 3D Raised UI) */
+    /* نظام البطاقات والأزرار البارزة ثلاثية الأبعاد (3D Raised Pastel UI) */
     .tile-3d {
       box-shadow:
         inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
         0 8px 16px -4px rgba(15, 23, 42, 0.14),
         0 3px 6px -2px rgba(15, 23, 42, 0.08);
-      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease, border-bottom-width 0.12s ease;
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, border-bottom-width 0.1s ease;
     }
     .tile-3d:hover {
       transform: translateY(-2px);
@@ -78,7 +80,7 @@
     .btn-3d {
       box-shadow:
         inset 0 1.5px 0 rgba(255, 255, 255, 0.35),
-        0 5px 10px -2px rgba(15, 23, 42, 0.2);
+        0 5px 10px -2px rgba(15, 23, 42, 0.18);
       transition: transform 0.12s ease, box-shadow 0.12s ease, border-bottom-width 0.12s ease;
     }
     .btn-3d:active {
@@ -94,10 +96,26 @@
         0 4px 10px -2px rgba(15, 23, 42, 0.08);
     }
 
+    /* التظليل الأصفر الفاقع عند البحث داخل الملفات */
+    mark.search-hl-yellow {
+      background-color: #fde047 !important;
+      color: #0f172a !important;
+      padding: 0 3px;
+      border-radius: 4px;
+      font-weight: 800;
+      box-shadow: 0 0 0 1px #eab308;
+    }
+    .excel-cell-hl-yellow {
+      background-color: #fde047 !important;
+      color: #0f172a !important;
+      box-shadow: inset 0 0 0 2px #ca8a04 !important;
+    }
+
     .excel-grid-wrap table { border-collapse: collapse; font-size: 12px; min-width: 100%; }
     .excel-grid-wrap th, .excel-grid-wrap td { border: 1px solid #cbd5e1; padding: 6px 9px; white-space: nowrap; transition: outline 0.1s; }
     .excel-cell-selected { outline: 2.5px solid #2563eb !important; outline-offset: -2px; z-index: 3; position: relative; }
-    .word-paper-doc { background: #ffffff; max-width: 780px; width: 100%; min-height: 60vh; padding: 20px; border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.08); color: #0f172a; line-height: 1.75; font-size: 14px; outline: none; }
+
+    .word-paper-doc { background: #ffffff; max-width: 780px; width: 100%; min-height: 58vh; padding: 20px; border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.08); color: #0f172a; line-height: 1.75; font-size: 14px; outline: none; }
     .word-paper-doc h1 { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
     .word-paper-doc h2 { font-size: 17px; font-weight: 800; margin-bottom: 6px; }
     .word-paper-doc h3 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
@@ -106,18 +124,41 @@
     .word-paper-doc th, .word-paper-doc td { border: 1px solid #94a3b8; padding: 6px 8px; }
     .word-paper-doc ul, .word-paper-doc ol { padding-right: 20px; margin-bottom: 8px; }
     #cropCanvas { touch-action: none; max-width: 100%; max-height: 55vh; display: block; margin: 0 auto; border-radius: 10px; }
+
+    /* تنسيق طباعة تقارير PDF الرسمية A4 */
+    #officialPrintArea { display: none; }
+    @media print {
+      body * { visibility: hidden !important; }
+      #officialPrintArea, #officialPrintArea * { visibility: visible !important; }
+      #officialPrintArea {
+        display: block !important;
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        background: #ffffff;
+        color: #000000;
+        padding: 16mm;
+        z-index: 99999;
+      }
+      #officialPrintArea table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 11px; }
+      #officialPrintArea th, #officialPrintArea td { border: 1px solid #334155; padding: 6px 8px; text-align: right; }
+      #officialPrintArea th { background: #e2e8f0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; font-weight: 800; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- إشعار منبثق (Toast) بدلاً من alert -->
+  <!-- منطقة الطباعة الرسمية A4 (تظهر عند طلب طباعة PDF فقط) -->
+  <div id="officialPrintArea" dir="rtl"></div>
+
+  <!-- إشعار منبثق (Toast) -->
   <div id="toastBanner" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-[120] hidden max-w-[92vw]">
     <div id="toastBox" class="px-4 py-2.5 rounded-xl shadow-2xl text-xs font-extrabold text-white bg-slate-800 flex items-center gap-2 border-b-[3px] border-black/25">
       <span id="toastMessage"></span>
     </div>
   </div>
 
-  <!-- مربع حوار تأكيد مخصص بدلاً من confirm -->
+  <!-- مربع حوار تأكيد مخصص -->
   <div id="customConfirmModal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-[1px] z-[115] hidden items-center justify-center p-4">
     <div class="panel-3d border border-slate-200 border-b-[5px] border-b-slate-300 rounded-2xl w-full max-w-xs p-4 space-y-3 text-center">
       <div class="w-10 h-10 rounded-full bg-rose-50 text-rose-600 border border-rose-200 badge-3d flex items-center justify-center mx-auto text-lg font-extrabold">!</div>
@@ -151,10 +192,14 @@
       <button onclick="closeTopLayer()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 border-b-2 border-slate-950 flex items-center justify-center text-slate-300">✕</button>
     </div>
 
-    <div class="p-3">
+    <div class="p-3 space-y-2">
       <button onclick="navigateToDashboard()" class="w-full py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 border-b-[4px] border-blue-800 text-white font-bold text-sm flex items-center justify-center gap-2 btn-3d">
         <span>🏠</span>
         <span>الشاشة الرئيسية</span>
+      </button>
+      <button onclick="openCenterHubModal()" class="w-full py-2 px-3 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 border-b-[3px] border-emerald-900 text-white font-bold text-xs flex items-center justify-center gap-1.5 btn-3d">
+        <span>🏫</span>
+        <span>ملف المركز / المدرسة الشامل</span>
       </button>
     </div>
 
@@ -162,7 +207,7 @@
     <nav id="sidebarNavList" class="flex-1 overflow-y-auto px-3 pb-6 space-y-1.5"></nav>
   </aside>
 
-  <!-- الشريط العلوي غير المثبت (يتحرك مع السحب لتوفير مساحة الشاشة) -->
+  <!-- الشريط العلوي المتحرك (يتحرك مع التمرير) -->
   <header class="w-full bg-white/95 border-b-[3px] border-slate-300/80 shadow-sm px-3 py-2.5">
     <div class="max-w-3xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
@@ -181,7 +226,7 @@
         <button id="adminToggleBtn" onclick="handleAdminAuthClick()" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-gradient-to-b from-white to-slate-100 text-slate-700 border border-slate-300 border-b-[3px] border-b-slate-400 btn-3d">
           🔒 دخول الأدمن
         </button>
-        <span id="syncBadge" class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 border-b-[2px] border-b-emerald-300">
+        <span id="syncBadge" onclick="flushUnsyncedRecords(true)" title="حالة الاتصال وطابور المزامنة" class="cursor-pointer inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 border-b-[2px] border-b-emerald-300">
           <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
           <span id="syncText">متزامن للجميع</span>
         </span>
@@ -193,47 +238,64 @@
   </header>
 
   <!-- المحتوى الرئيسي -->
-  <main class="flex-1 w-full max-w-3xl mx-auto px-3 py-3 space-y-3.5">
+  <main class="flex-1 w-full max-w-3xl mx-auto px-3 py-3 space-y-3">
 
     <!-- ==================== 1. الواجهة الرئيسية ==================== -->
-    <div id="dashboardView" class="space-y-3.5 pb-16">
+    <div id="dashboardView" class="space-y-3 pb-20">
 
-      <!-- البانر الكحلي العلوي البارز 3D + شريط البحث البارز أسفله -->
-      <section class="panel-3d rounded-2xl border border-slate-200 border-b-[5px] border-b-slate-300 p-3 space-y-3">
-        <div class="banner-3d text-white rounded-xl py-4 px-4 text-center border border-blue-800/60 border-b-[5px] border-b-[#091a36]">
-          <div class="flex justify-center mb-1.5">
-            <div class="w-9 h-9 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center shadow-inner">
-              <svg class="w-5 h-5 text-blue-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
-                <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
-                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
-              </svg>
-            </div>
+      <!-- البانر الكحلي العلوي 3D -->
+      <section class="banner-3d text-white rounded-2xl py-4 px-4 text-center border border-blue-800/60 border-b-[5px] border-b-[#091a36]">
+        <div class="flex justify-center mb-1.5">
+          <div class="w-9 h-9 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center shadow-inner">
+            <svg class="w-5 h-5 text-blue-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+              <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+              <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+            </svg>
           </div>
-          <h2 class="text-sm sm:text-base font-extrabold tracking-wide drop-shadow-xs">منطقة شرق غزة – نظام المعلومات</h2>
-          <p class="text-[10px] text-blue-200/95 font-semibold mt-0.5" dir="ltr">East Gaza Area – Information System • Offline & Cloud Sync</p>
         </div>
-
-        <!-- شريط البحث الشامل البارز 3D -->
-        <div class="relative">
-          <input id="globalSearchInput" oninput="renderCompactGrid(this.value)" type="text" placeholder="🔍 ابحث باسم القسم أو السجل أو الملف أو الرابط..." class="input-3d w-full border border-slate-200 border-b-[4px] border-b-slate-300 rounded-xl py-2.5 px-3.5 text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-        </div>
+        <h2 class="text-sm sm:text-base font-extrabold tracking-wide drop-shadow-xs">منطقة شرق غزة – نظام المعلومات</h2>
+        <p class="text-[10px] text-blue-200/95 font-semibold mt-0.5" dir="ltr">East Gaza Area – Information System • Offline & Cloud Sync</p>
       </section>
 
-      <!-- رأس شبكة الأقسام الـ 12 -->
-      <div class="flex items-center justify-between px-1">
+      <!-- شريط التعميمات المثبتة (Pinned Banner) -->
+      <div id="pinnedAnnouncementsWrap" class="hidden space-y-2"></div>
+
+      <!-- شريط المؤشرات الإحصائية السريعة (3D Pastel KPI Strip) -->
+      <section id="kpiStripSection" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></section>
+
+      <!-- خانة البحث الشامل مع زر بدء البحث (🔎) -->
+      <section class="panel-3d rounded-2xl border border-slate-200 border-b-[5px] border-b-slate-300 p-2.5 space-y-2">
+        <form onsubmit="event.preventDefault(); executeGlobalSearch();" class="flex items-center gap-1.5">
+          <input id="globalSearchInput" type="text" placeholder="ابحث باسم القسم أو السجل أو اسم داخل ملف إكسل..." class="input-3d flex-1 border border-slate-200 border-b-[3px] border-b-slate-300 rounded-xl py-2 px-3 text-xs font-semibold text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <button type="submit" aria-label="بحث" class="btn-3d px-3.5 py-2 rounded-xl bg-gradient-to-b from-blue-500 to-blue-600 border-b-[3px] border-blue-800 text-white text-xs font-extrabold flex items-center gap-1 shrink-0">
+            <span>🔎</span>
+            <span>بحث</span>
+          </button>
+          <button id="clearGlobalSearchBtn" type="button" onclick="clearGlobalSearch()" class="hidden px-2.5 py-2 rounded-xl bg-slate-100 border-b-[3px] border-slate-300 text-slate-700 text-xs font-bold shrink-0">✕</button>
+        </form>
+        <!-- نتائج البحث المباشرة في السجلات والملفات -->
+        <div id="globalSearchResultsBox" class="hidden space-y-1.5 pt-1 border-t border-slate-200"></div>
+      </section>
+
+      <!-- رأس شبكة الأقسام الـ 12 + زر ملف المركز الشامل -->
+      <div class="flex flex-wrap items-center justify-between gap-2 px-1">
         <h3 class="text-xs font-extrabold text-slate-700">أقسام قاعدة البيانات (12 قسماً)</h3>
-        <button onclick="exportAllCSV()" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 border-b-[3px] border-b-slate-300 text-[11px] font-extrabold text-blue-700 tile-3d">تصدير شامل (CSV)</button>
+        <div class="flex items-center gap-1.5">
+          <button onclick="openCenterHubModal()" class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 border-b-[3px] border-b-emerald-300 text-[11px] font-extrabold text-emerald-800 tile-3d">🏫 ملف المركز الشامل</button>
+          <button onclick="exportAllCSV()" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 border-b-[3px] border-b-slate-300 text-[11px] font-extrabold text-blue-700 tile-3d">تصدير CSV</button>
+        </div>
       </div>
 
-      <!-- شبكة الأقسام الـ 12 المدمجة البارزة 3D بألوان باستيل هادئة ومريحة للعين -->
+      <!-- شبكة الأقسام الـ 12 البارزة 3D بألوان باستيل هادئة ومريحة للعين -->
       <section id="compactSectionsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></section>
 
-      <!-- خانات النسخ الاحتياطي البارزة 3D في أسفل الواجهة الرئيسية (تظهر للأدمن فقط) -->
-      <div id="dashboardAdminBackupBox" class="hidden pt-2">
-        <div class="panel-3d border border-slate-200 border-b-[5px] border-b-slate-300 rounded-2xl p-3 space-y-2.5">
+      <!-- أدوات الأدمن في أسفل الواجهة الرئيسية (النسخ الاحتياطي + سلة المحذوفات المؤقتة) -->
+      <div id="dashboardAdminFooterTools" class="hidden pt-2 space-y-3">
+        <!-- 1. بطاقة النسخ الاحتياطي -->
+        <div class="panel-3d border border-slate-200 border-b-[5px] border-b-slate-300 rounded-2xl p-3 space-y-2">
           <div class="flex items-center justify-between px-1">
-            <span class="text-xs font-extrabold text-slate-800">💾 النسخ الاحتياطي (صلاحيات الأدمن)</span>
+            <span class="text-xs font-extrabold text-slate-800">💾 نسخة احتياطية (صلاحيات الأدمن)</span>
             <span class="text-[10px] text-slate-500 font-semibold">حفظ واستعادة شاملة</span>
           </div>
           <div class="grid grid-cols-2 gap-2.5">
@@ -248,13 +310,25 @@
           </div>
           <input id="restoreBackupFileInput" type="file" accept=".json,application/json" onchange="handleRestoreBackupFile(event)" class="hidden" />
         </div>
+
+        <!-- 2. بطاقة سلة المحذوفات المؤقتة -->
+        <div class="panel-3d border border-rose-200 border-b-[5px] border-b-rose-300 rounded-2xl p-3 flex items-center justify-between gap-2">
+          <div>
+            <h4 class="text-xs font-extrabold text-rose-900">🗑️ سلة المحذوفات المؤقتة</h4>
+            <p class="text-[10px] text-slate-500 font-semibold">استرجاع أي سجل أو ملف حُذف عن طريق الخطأ</p>
+          </div>
+          <button onclick="requireAdminThen(openTrashModal)" style="background: linear-gradient(180deg, #ffffff 0%, #fee2e2 100%);" class="tile-3d border border-[#fecaca] border-b-[4px] border-b-[#f87171] text-[#991b1b] rounded-xl py-2 px-3 text-xs font-extrabold flex items-center gap-1.5 shrink-0">
+            <span>♻️ فتح السلة</span>
+            <span id="trashCountBadge" class="px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px]">0</span>
+          </button>
+        </div>
       </div>
     </div>
 
     <!-- ==================== 2. عرض تفاصيل القسم المختار ==================== -->
-    <div id="sectionDetailView" class="hidden space-y-3 pb-16">
+    <div id="sectionDetailView" class="hidden space-y-3 pb-20">
       <!-- شريط عنوان القسم البارز 3D -->
-      <div id="sectionHeaderCard" class="rounded-2xl border p-3 flex items-center justify-between gap-2">
+      <div id="sectionHeaderCard" class="rounded-2xl border p-3 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
           <button onclick="closeTopLayer()" class="px-2.5 py-1.5 rounded-xl bg-white/90 hover:bg-white border border-slate-200 border-b-[3px] border-b-slate-300 text-slate-700 text-xs font-extrabold flex items-center gap-1 shrink-0 btn-3d">
             <span>→</span>
@@ -265,15 +339,25 @@
             <p id="detailSectionSubtitle" class="text-[11px] opacity-85 font-semibold truncate">إدارة السجلات والملفات والروابط</p>
           </div>
         </div>
-        <button onclick="exportCurrentSectionCSV()" class="px-2.5 py-1.5 rounded-xl bg-white/95 border border-slate-200 border-b-[3px] border-b-slate-300 text-slate-700 text-[11px] font-extrabold shrink-0 btn-3d">
-          تصدير CSV
-        </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="printOfficialSectionReport()" class="px-2.5 py-1.5 rounded-xl bg-white/95 border border-slate-200 border-b-[3px] border-b-slate-300 text-slate-800 text-[11px] font-extrabold btn-3d">
+            🖨️ تقرير PDF
+          </button>
+          <button onclick="exportCurrentSectionCSV()" class="px-2.5 py-1.5 rounded-xl bg-white/95 border border-slate-200 border-b-[3px] border-b-slate-300 text-slate-700 text-[11px] font-extrabold btn-3d">
+            CSV
+          </button>
+        </div>
       </div>
 
-      <!-- بحث داخل القسم بتصميم بارز 3D -->
-      <div>
-        <input id="sectionSearchInput" oninput="renderSectionRecords()" type="text" placeholder="🔍 بحث داخل هذا القسم بالاسم أو التفاصيل أو اسم الملف..." class="input-3d w-full border border-slate-200 border-b-[4px] border-b-slate-300 rounded-xl px-3 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500" />
-      </div>
+      <!-- بحث داخل القسم مع زر 🔎 -->
+      <form onsubmit="event.preventDefault(); executeSectionSearch();" class="flex items-center gap-1.5">
+        <input id="sectionSearchInput" type="text" placeholder="ابحث داخل هذا القسم بالاسم أو المركز أو اسم داخل ملف..." class="input-3d flex-1 border border-slate-200 border-b-[4px] border-b-slate-300 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <button type="submit" aria-label="بحث في القسم" class="btn-3d px-3.5 py-2 rounded-xl bg-gradient-to-b from-blue-500 to-blue-600 border-b-[3px] border-blue-800 text-white text-xs font-extrabold flex items-center gap-1 shrink-0">
+          <span>🔎</span>
+          <span>بحث</span>
+        </button>
+        <button id="clearSectionSearchBtn" type="button" onclick="clearSectionSearch()" class="hidden px-2.5 py-2 rounded-xl bg-white border border-slate-200 border-b-[3px] border-slate-300 text-slate-700 text-xs font-bold shrink-0">✕</button>
+      </form>
 
       <!-- قائمة السجلات والملفات والصور والروابط البارزة 3D -->
       <div id="recordsListContainer" class="space-y-3"></div>
@@ -282,31 +366,22 @@
       <div id="sectionAdminBottomBar" class="hidden pt-2">
         <div class="panel-3d border border-slate-200 border-b-[5px] border-b-slate-300 rounded-2xl p-2">
           <div class="grid grid-cols-5 gap-1.5">
-            <!-- 1. سجل -->
             <button onclick="requireAdminThen(openTextRecordModal)" class="btn-3d bg-gradient-to-b from-blue-500 to-blue-600 border-b-[4px] border-blue-800 text-white rounded-xl py-2 px-1 flex flex-col items-center justify-center leading-tight">
               <span class="text-sm">📝</span>
               <span class="text-[10px] font-extrabold mt-0.5">سجل</span>
             </button>
-
-            <!-- 2. ملف -->
             <button onclick="requireAdminThen(openAddFileModal)" class="btn-3d bg-gradient-to-b from-indigo-500 to-indigo-600 border-b-[4px] border-indigo-800 text-white rounded-xl py-2 px-1 flex flex-col items-center justify-center leading-tight">
               <span class="text-sm">📁</span>
               <span class="text-[10px] font-extrabold mt-0.5">ملف</span>
             </button>
-
-            <!-- 3. صورة -->
             <button onclick="requireAdminThen(openPhotoSourceModal)" class="btn-3d bg-gradient-to-b from-teal-500 to-teal-600 border-b-[4px] border-teal-800 text-white rounded-xl py-2 px-1 flex flex-col items-center justify-center leading-tight">
               <span class="text-sm">📷</span>
               <span class="text-[10px] font-extrabold mt-0.5">صورة</span>
             </button>
-
-            <!-- 4. رابط -->
             <button onclick="requireAdminThen(openAddLinkModal)" class="btn-3d bg-gradient-to-b from-amber-500 to-amber-600 border-b-[4px] border-amber-800 text-white rounded-xl py-2 px-1 flex flex-col items-center justify-center leading-tight">
               <span class="text-sm">🔗</span>
               <span class="text-[10px] font-extrabold mt-0.5">رابط</span>
             </button>
-
-            <!-- 5. ذكية -->
             <button onclick="requireAdminThen(openSmartAIModal)" class="btn-3d bg-gradient-to-b from-purple-600 to-purple-700 border-b-[4px] border-purple-900 text-white rounded-xl py-2 px-1 flex flex-col items-center justify-center leading-tight">
               <span class="text-sm">✨</span>
               <span class="text-[10px] font-extrabold mt-0.5">ذكية</span>
@@ -320,28 +395,32 @@
 
   <!-- ==================== النوافذ المنبثقة (Modals) ==================== -->
 
-  <!-- 0. نافذة تسجيل دخول الأدمن -->
+  <!-- 0. نافذة تسجيل دخول الأدمن (Firebase Auth + رمز احتياطي) -->
   <div id="adminLoginModal" class="fixed inset-0 bg-slate-900/65 z-50 hidden items-center justify-center p-4">
     <div class="panel-3d border border-slate-200 border-b-[5px] border-b-slate-300 rounded-2xl w-full max-w-xs p-4 space-y-3">
       <div class="flex items-center justify-between border-b border-slate-200/80 pb-2">
         <h3 class="font-extrabold text-sm text-slate-800">🔒 تسجيل دخول الأدمن</h3>
         <button onclick="closeTopLayer()" class="w-7 h-7 rounded-lg bg-slate-100 border-b-2 border-slate-300 text-slate-600 text-xs font-bold">✕</button>
       </div>
-      <form onsubmit="submitAdminLogin(event)" class="space-y-3">
+      <form onsubmit="submitAdminLogin(event)" class="space-y-2.5">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">كلمة مرور الأدمن:</label>
-          <input id="adminLoginPasswordInput" type="password" required placeholder="أدخل كلمة المرور..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          <p id="adminLoginErrorMsg" class="hidden text-[11px] font-bold text-rose-600 mt-1">كلمة المرور غير صحيحة.</p>
+          <label class="block text-xs font-bold text-slate-700 mb-1">البريد الإلكتروني للأدمن (اختياري للرمز المحلي):</label>
+          <input id="adminLoginEmailInput" type="email" dir="ltr" placeholder="admin@eastgaza.org" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
-        <div class="flex justify-end gap-2">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور *</label>
+          <input id="adminLoginPasswordInput" type="password" required placeholder="أدخل كلمة المرور..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <p id="adminLoginErrorMsg" class="hidden text-[11px] font-bold text-rose-600 mt-1">بيانات الدخول غير صحيحة.</p>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
           <button type="button" onclick="closeTopLayer()" class="px-3 py-1.5 rounded-xl bg-slate-100 border-b-[3px] border-slate-300 text-slate-700 text-xs font-bold btn-3d">إلغاء</button>
-          <button type="submit" class="px-4 py-1.5 rounded-xl bg-blue-600 border-b-[3px] border-blue-800 text-white text-xs font-extrabold btn-3d">دخول</button>
+          <button type="submit" id="adminLoginSubmitBtn" class="px-4 py-1.5 rounded-xl bg-blue-600 border-b-[3px] border-blue-800 text-white text-xs font-extrabold btn-3d">دخول</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- 1. نافذة إضافة / تعديل سجل نصي -->
+  <!-- 1. نافذة إضافة / تعديل سجل نصي (مع ربط المركز والتثبيت) -->
   <div id="textRecordModal" class="fixed inset-0 bg-slate-900/65 z-50 hidden items-center justify-center p-3 overflow-y-auto">
     <div class="panel-3d border border-slate-200 border-b-[5px] border-b-slate-300 rounded-2xl w-full max-w-md p-4 space-y-3 my-auto">
       <div class="flex items-center justify-between border-b border-slate-200/80 pb-2">
@@ -354,15 +433,26 @@
           <label class="block text-xs font-bold text-slate-700 mb-1">الاسم / العنوان الرئيسي *</label>
           <input id="fieldTitle" required type="text" placeholder="أدخل العنوان أو الاسم..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
+        <div id="centerLinkFieldWrap">
+          <label class="block text-xs font-bold text-slate-700 mb-1">🏫 المركز / المدرسة المرتبطة:</label>
+          <input id="fieldCenterName" list="centersDatalist" type="text" placeholder="اختر أو اكتب اسم المركز..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <datalist id="centersDatalist"></datalist>
+        </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">العدد / الكمية / الرقم</label>
             <input id="fieldCount" type="text" placeholder="مثال: 450" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">الموقع / المركز / التاريخ</label>
+            <label class="block text-xs font-bold text-slate-700 mb-1">الموقع / التاريخ</label>
             <input id="fieldLocation" type="text" placeholder="مثال: 2026-12-04" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
+        </div>
+        <div id="pinUpdateOptionWrap" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-2">
+          <label class="flex items-center gap-2 text-xs font-extrabold text-amber-900 cursor-pointer">
+            <input id="fieldPinned" type="checkbox" class="w-4 h-4 accent-amber-600" />
+            <span>📌 تثبيت هذا التعميم أعلى الواجهة الرئيسية للجميع</span>
+          </label>
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">التفاصيل والمحتوى المُفرّغ</label>
@@ -383,14 +473,18 @@
         <h3 class="font-extrabold text-sm text-indigo-800">📁 إضافة ملف وحفظه داخل التطبيق</h3>
         <button onclick="closeTopLayer()" class="w-7 h-7 rounded-lg bg-slate-100 border-b-2 border-slate-300 text-slate-600 text-xs font-bold">✕</button>
       </div>
-      <form onsubmit="saveUploadedFileRecord(event)" class="space-y-3">
+      <form onsubmit="saveUploadedFileRecord(event)" class="space-y-2.5">
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">عنوان الملف / التقرير *</label>
           <input id="fileRecordTitle" required type="text" placeholder="مثال: كشف توزيع البسكوت - ديسمبر" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
         </div>
-        <div class="border-2 border-dashed border-indigo-300 bg-indigo-50/60 rounded-xl p-4 text-center space-y-2">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">🏫 المركز / المدرسة (اختياري):</label>
+          <input id="fileRecordCenter" list="centersDatalist" type="text" placeholder="ربط الملف بمركز معين..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+        </div>
+        <div class="border-2 border-dashed border-indigo-300 bg-indigo-50/60 rounded-xl p-3.5 text-center space-y-2">
           <p class="text-xs font-bold text-indigo-900">اختر ملف Excel أو PDF أو Word أو أي تقرير</p>
-          <p class="text-[10px] text-slate-500">يُحفظ الملف كاملاً داخل التطبيق ويُفتح مباشرة بألوانه ومعادلاته دون مغادرة التطبيق</p>
+          <p class="text-[10px] text-slate-500">يُحفظ بألوانه ومعادلاته ويُفتح داخل التطبيق عند الطلب لتوفير الإنترنت</p>
           <label for="directFileInput" class="inline-block cursor-pointer px-4 py-2 rounded-xl bg-indigo-600 border-b-[3px] border-indigo-800 text-white text-xs font-extrabold btn-3d">
             📂 استعراض واختيار الملف
           </label>
@@ -420,6 +514,10 @@
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">اسم الرابط / الملف *</label>
           <input id="linkTitleInput" required type="text" placeholder="مثال: جدول بيانات الطلاب الشامل (Google Sheet)" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">🏫 المركز / المدرسة (اختياري):</label>
+          <input id="linkCenterInput" list="centersDatalist" type="text" placeholder="ربط الرابط بمركز معين..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">الرابط (URL) *</label>
@@ -518,8 +616,9 @@
       <div class="bg-slate-900 rounded-xl p-2 flex items-center justify-center overflow-hidden shadow-inner">
         <canvas id="cropCanvas"></canvas>
       </div>
-      <div id="cropTitleFieldWrap" class="hidden">
+      <div id="cropTitleFieldWrap" class="hidden space-y-1.5">
         <input id="croppedPhotoTitleInput" type="text" placeholder="عنوان الصورة (اختياري)..." class="w-full border border-slate-300 rounded-xl px-3 py-1.5 text-xs" />
+        <input id="croppedPhotoCenterInput" list="centersDatalist" type="text" placeholder="المركز / المدرسة (اختياري)..." class="w-full border border-slate-300 rounded-xl px-3 py-1.5 text-xs" />
       </div>
       <div class="flex items-center justify-between gap-2">
         <div class="flex gap-1.5">
@@ -533,7 +632,7 @@
     </div>
   </div>
 
-  <!-- 7. العارض والمحرر الداخلي الشامل للملفات (Excel / Word / PDF / الصور) -->
+  <!-- 7. العارض والمحرر الداخلي الشامل للملفات (Excel / Word / PDF / الصور) مع شريط بحث وتظليل أصفر -->
   <div id="inAppViewerModal" class="fixed inset-0 bg-slate-950/90 z-50 hidden flex-col p-2 sm:p-4">
     <div class="bg-white rounded-2xl w-full max-w-5xl mx-auto flex-1 flex flex-col overflow-hidden shadow-2xl border-b-[5px] border-slate-300">
       <div class="px-3 py-2 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2">
@@ -543,11 +642,54 @@
         </div>
         <div id="viewerToolbarExtra" class="flex items-center gap-1.5"></div>
       </div>
+
+      <!-- شريط البحث الموحد داخل أي ملف مفتوح لتظليل الأسماء باللون الأصفر -->
+      <div id="viewerHighlightSearchBar" class="px-3 py-2 bg-amber-50/90 border-b border-amber-200 flex flex-wrap items-center gap-1.5">
+        <form onsubmit="event.preventDefault(); executeViewerHighlightSearch();" class="flex-1 flex items-center gap-1.5 min-w-[200px]">
+          <input id="viewerSearchInput" type="text" placeholder="ابحث عن اسم أو كلمة داخل الملف لتظليلها بالأصفر..." class="flex-1 bg-white border border-amber-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <button type="submit" aria-label="بحث وتظليل" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 border-b-2 border-amber-700 text-slate-950 text-xs font-extrabold flex items-center gap-1 shrink-0 btn-3d">
+            <span>🔎</span>
+            <span>بحث وتظليل</span>
+          </button>
+          <button id="clearViewerHighlightBtn" type="button" onclick="clearViewerHighlightSearch()" class="hidden px-2 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-bold shrink-0">✕</button>
+        </form>
+        <span id="viewerMatchCountBadge" class="hidden px-2.5 py-1 rounded-lg bg-yellow-300 text-slate-950 text-[11px] font-extrabold border border-yellow-500"></span>
+      </div>
+
       <div id="viewerContentBody" class="flex-1 overflow-auto p-2.5 sm:p-3 bg-slate-100 flex flex-col items-center"></div>
     </div>
   </div>
 
-  <!-- 8. نافذة تصدير النسخة الاحتياطية (تسمية الملف + اختيار مكان الحفظ) -->
+  <!-- 8. نافذة ملف المركز / المدرسة الشامل (Center Hub) -->
+  <div id="centerHubModal" class="fixed inset-0 bg-slate-900/70 z-50 hidden flex-col p-3 overflow-y-auto">
+    <div class="panel-3d border border-slate-200 border-b-[5px] border-b-slate-300 rounded-2xl w-full max-w-2xl mx-auto p-4 space-y-3 my-auto">
+      <div class="flex items-center justify-between border-b border-slate-200/80 pb-2">
+        <h3 class="font-extrabold text-sm text-emerald-900">🏫 ملف المركز / المدرسة الشامل</h3>
+        <button onclick="closeTopLayer()" class="w-7 h-7 rounded-lg bg-slate-100 border-b-2 border-slate-300 text-slate-600 text-xs font-bold">✕</button>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <select id="centerHubSelect" onchange="renderCenterHubContent()" class="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-extrabold text-slate-800">
+          <option value="">-- اختر المركز أو المدرسة لعرض كافة بياناتها --</option>
+        </select>
+        <button onclick="printCenterHubPDF()" class="px-3 py-2 rounded-xl bg-slate-800 text-white text-xs font-extrabold shrink-0 btn-3d">🖨️ PDF</button>
+      </div>
+      <div id="centerHubResults" class="max-h-[60vh] overflow-y-auto space-y-2.5"></div>
+    </div>
+  </div>
+
+  <!-- 9. نافذة سلة المحذوفات المؤقتة (Trash Bin للأدمن) -->
+  <div id="trashModal" class="fixed inset-0 bg-slate-900/70 z-50 hidden flex-col p-3 overflow-y-auto">
+    <div class="panel-3d border border-rose-200 border-b-[5px] border-b-rose-300 rounded-2xl w-full max-w-xl mx-auto p-4 space-y-3 my-auto">
+      <div class="flex items-center justify-between border-b border-slate-200/80 pb-2">
+        <h3 class="font-extrabold text-sm text-rose-800">🗑️ سلة المحذوفات المؤقتة</h3>
+        <button onclick="closeTopLayer()" class="w-7 h-7 rounded-lg bg-slate-100 border-b-2 border-slate-300 text-slate-600 text-xs font-bold">✕</button>
+      </div>
+      <p class="text-[11px] text-slate-500">يمكنك استرجاع أي سجل أو ملف محذوف ليعود فوراً إلى قسمه الأصلي، أو حذفه نهائياً.</p>
+      <div id="trashItemsList" class="max-h-[58vh] overflow-y-auto space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- 10. نافذة تصدير النسخة الاحتياطية (تسمية الملف + اختيار مكان الحفظ) -->
   <div id="backupExportModal" class="fixed inset-0 bg-slate-900/65 z-50 hidden items-center justify-center p-3">
     <div class="panel-3d border border-slate-200 border-b-[5px] border-b-slate-300 rounded-2xl w-full max-w-md p-4 space-y-3">
       <div class="flex items-center justify-between border-b border-slate-200/80 pb-2">
@@ -574,11 +716,11 @@
     </div>
   </div>
 
-  <!-- 9. نافذة الإعدادات (مفتاح Gemini AI + حالة السحابة) -->
-  <div id="settingsModal" class="fixed inset-0 bg-slate-900/65 z-50 hidden items-center justify-center p-3">
-    <div class="panel-3d border border-slate-200 border-b-[5px] border-b-slate-300 rounded-2xl w-full max-w-md p-4 space-y-3">
+  <!-- 11. نافذة الإعدادات (مفتاح Gemini AI + ملفات PWA للعمل أوفلاين الكامل) -->
+  <div id="settingsModal" class="fixed inset-0 bg-slate-900/65 z-50 hidden items-center justify-center p-3 overflow-y-auto">
+    <div class="panel-3d border border-slate-200 border-b-[5px] border-b-slate-300 rounded-2xl w-full max-w-md p-4 space-y-3 my-auto">
       <div class="flex items-center justify-between border-b border-slate-200/80 pb-2">
-        <h3 class="font-extrabold text-sm text-slate-800">⚙️ إعدادات النظام والذكاء الاصطناعي</h3>
+        <h3 class="font-extrabold text-sm text-slate-800">⚙️ إعدادات النظام والذكاء الاصطناعي وPWA</h3>
         <button onclick="closeTopLayer()" class="w-7 h-7 rounded-lg bg-slate-100 border-b-2 border-slate-300 text-slate-600 text-xs font-bold">✕</button>
       </div>
       <div class="space-y-2.5">
@@ -587,13 +729,24 @@
           <input id="geminiApiKeyInput" type="password" dir="ltr" placeholder="AIzaSy..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono" />
           <p class="text-[10px] text-slate-500 mt-1">يُحفظ ويزامن تلقائياً لأجهزة الأدمن لتشغيل نموذجي (Flash Lite 3.1) و (Flash Lite 3.8).</p>
         </div>
+
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-2.5 space-y-1.5">
+          <div class="text-xs font-extrabold text-blue-900">📲 تفعيل الفتح الكامل أوفلاين (PWA على GitHub)</div>
+          <p class="text-[10px] text-slate-600 leading-relaxed">لفتح التطبيق بنسبة 100% دون إنترنت حتى بعد إغلاق المتصفح، نزّل ملفي (sw.js) و (manifest.json) وارفعهما في GitHub بجانب (index.html):</p>
+          <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+            <button type="button" onclick="downloadPWAServiceWorkerFile()" class="py-1.5 px-2 rounded-lg bg-blue-600 text-white text-[11px] font-extrabold btn-3d">⬇️ تنزيل sw.js</button>
+            <button type="button" onclick="downloadPWAManifestFile()" class="py-1.5 px-2 rounded-lg bg-indigo-600 text-white text-[11px] font-extrabold btn-3d">⬇️ تنزيل manifest.json</button>
+          </div>
+        </div>
+
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex items-center justify-between">
           <div>
-            <div class="text-xs font-extrabold text-slate-800">حالة التزامن السحابي (Firebase)</div>
+            <div class="text-xs font-extrabold text-slate-800">التزامن والمصادقة (Firebase)</div>
             <div class="text-[10px] text-slate-500" dir="ltr">Project: schools-86e26</div>
           </div>
           <span class="px-2 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">مُفعّل تلقائياً</span>
         </div>
+
         <div class="flex justify-end gap-2 pt-1">
           <button type="button" onclick="closeTopLayer()" class="px-3 py-1.5 rounded-xl bg-slate-100 border-b-[3px] border-slate-300 text-slate-700 text-xs font-bold btn-3d">إغلاق</button>
           <button type="button" onclick="saveSystemSettings()" class="px-4 py-1.5 rounded-xl bg-blue-600 border-b-[3px] border-blue-800 text-white text-xs font-bold btn-3d">حفظ الإعدادات</button>
@@ -602,9 +755,10 @@
     </div>
   </div>
 
-  <!-- Firebase SDK -->
+  <!-- Firebase SDK (App + Firestore + Auth) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 
   <script>
     // إعدادات مشروع Firebase المدمجة للتزامن الفوري بين جميع الأجهزة
@@ -618,24 +772,24 @@
       measurementId: "G-1MGY42HE25"
     };
 
-    const ADMIN_PASSWORD = "admin2026";
-    const ADMIN_SESSION_KEY = "east_gaza_admin_unlocked_v7";
+    const ADMIN_FALLBACK_PASSWORD = "admin2026";
+    const ADMIN_SESSION_KEY = "east_gaza_admin_unlocked_v8";
     const GEMINI_KEY_STORAGE = "east_gaza_gemini_api_key";
 
-    // الأقسام الـ 12 بألوان باستيل هادئة ومريحة للعين مع بروز 3D متدرج وحواف سفلية سميكة
+    // الأقسام الـ 12 بألوان باستيل هادئة ومريحة للعين مع بروز 3D متدرج
     const SECTIONS = [
-      { id: 'buildings',      order: 1,  name: 'المباني',                             unit: 'مبنى',   color: 'blue',    icon: '🏢', desc: 'سجل المباني والمنشآت' },
-      { id: 'centers',        order: 2,  name: 'المراكز',                             unit: 'مركز',   color: 'green',   icon: '🏫', desc: 'المراكز التعليمية والمدارس' },
-      { id: 'classrooms',     order: 3,  name: 'المساحات التعليمية (الغرف الصفية)',     unit: 'غرفة',   color: 'yellow',  icon: '🚪', desc: 'الفصول والقاعات الدراسية' },
-      { id: 'attendance',     order: 4,  name: 'تقارير الحضور اليومي',                 unit: 'تقرير',  color: 'red',     icon: '📋', desc: 'رصد الحضور والغياب اليومي' },
-      { id: 'students',       order: 5,  name: 'الطلاب المسجلين',                      unit: 'طالب',   color: 'purple',  icon: '🎓', desc: 'بيانات وأعداد الطلبة' },
-      { id: 'classes',        order: 6,  name: 'الشُعب',                              unit: 'شعبة',   color: 'teal',    icon: '📚', desc: 'توزيع الشُعب والمراحل' },
-      { id: 'employees',      order: 7,  name: 'الموظفين',                            unit: 'موظف',   color: 'sky',     icon: '👥', desc: 'الكادر الإداري والتعليمي' },
-      { id: 'unemployment',   order: 8,  name: 'البطالة',                             unit: 'مستفيد', color: 'orange',  icon: '👷', desc: 'عقود البطالة والتشغيل المؤقت' },
-      { id: 'biscuit',        order: 9,  name: 'تقارير البسكوت',                      unit: 'تقرير',  color: 'lime',    icon: '🍪', desc: 'توزيع التغذية والبسكوت' },
-      { id: 'distribution',   order: 10, name: 'كل تقارير التوزيع',                   unit: 'تقرير',  color: 'pink',    icon: '📦', desc: 'سجل التوزيعات الشامل' },
-      { id: 'emails',         order: 11, name: 'الإيميلات',                           unit: 'إيميل',  color: 'indigo',  icon: '✉️', desc: 'دليل البريد الإلكتروني الرسمي' },
-      { id: 'updates',        order: 12, name: 'المستجدات',                           unit: 'تحديث',  color: 'cyan',    icon: '📢', desc: 'آخر الأخبار والتعميمات' }
+      { id: 'buildings',      order: 1,  name: 'المباني',                             unit: 'مبنى',   color: 'blue',    icon: '🏢', desc: 'سجل المباني والمنشآت',           hasCenter: true },
+      { id: 'centers',        order: 2,  name: 'المراكز',                             unit: 'مركز',   color: 'green',   icon: '🏫', desc: 'المراكز التعليمية والمدارس',      hasCenter: false },
+      { id: 'classrooms',     order: 3,  name: 'المساحات التعليمية (الغرف الصفية)',     unit: 'غرفة',   color: 'yellow',  icon: '🚪', desc: 'الفصول والقاعات الدراسية',         hasCenter: true },
+      { id: 'attendance',     order: 4,  name: 'تقارير الحضور اليومي',                 unit: 'تقرير',  color: 'red',     icon: '📋', desc: 'رصد الحضور والغياب اليومي',        hasCenter: true, repeatable: true },
+      { id: 'students',       order: 5,  name: 'الطلاب المسجلين',                      unit: 'طالب',   color: 'purple',  icon: '🎓', desc: 'بيانات وأعداد الطلبة',             hasCenter: true },
+      { id: 'classes',        order: 6,  name: 'الشُعب',                              unit: 'شعبة',   color: 'teal',    icon: '📚', desc: 'توزيع الشُعب والمراحل',            hasCenter: true },
+      { id: 'employees',      order: 7,  name: 'الموظفين',                            unit: 'موظف',   color: 'sky',     icon: '👥', desc: 'الكادر الإداري والتعليمي',         hasCenter: true },
+      { id: 'unemployment',   order: 8,  name: 'البطالة',                             unit: 'مستفيد', color: 'orange',  icon: '👷', desc: 'عقود البطالة والتشغيل المؤقت',     hasCenter: true },
+      { id: 'biscuit',        order: 9,  name: 'تقارير البسكوت',                      unit: 'تقرير',  color: 'lime',    icon: '🍪', desc: 'توزيع التغذية والبسكوت',          hasCenter: true, repeatable: true },
+      { id: 'distribution',   order: 10, name: 'كل تقارير التوزيع',                   unit: 'تقرير',  color: 'pink',    icon: '📦', desc: 'سجل التوزيعات الشامل',            hasCenter: true, repeatable: true },
+      { id: 'emails',         order: 11, name: 'الإيميلات',                           unit: 'إيميل',  color: 'indigo',  icon: '✉️', desc: 'دليل البريد الإلكتروني الرسمي',    hasCenter: false },
+      { id: 'updates',        order: 12, name: 'المستجدات',                           unit: 'تحديث',  color: 'cyan',    icon: '📢', desc: 'آخر الأخبار والتعميمات',          hasCenter: false }
     ];
 
     const PASTEL_3D_THEMES = {
@@ -658,10 +812,85 @@
     let isAdmin = localStorage.getItem(ADMIN_SESSION_KEY) === 'true';
     let idb = null;
     let firestoreDb = null;
+    let firebaseAuth = null;
     let layerStack = [];
     let pendingAdminCallback = null;
+    let activeGlobalQuery = '';
+    let activeSectionQuery = '';
+    let activeViewerState = null; // { type: 'excel'|'word'|'pdf'|'text'|'image', highlightQuery: '', pdfPagesText: [] }
 
-    // ==================== 0. إشعارات وصندوق تأكيد بدون alert/confirm ====================
+    // ==================== 0. دعم PWA الكامل (Manifest + Service Worker) ====================
+    function setupPWASupport() {
+      try {
+        const manifestObj = {
+          name: "منطقة شرق غزة - نظام إدارة قاعدة البيانات الموحدة",
+          short_name: "شرق غزة DB",
+          start_url: "./index.html",
+          display: "standalone",
+          background_color: "#e9eef5",
+          theme_color: "#13315c",
+          dir: "rtl",
+          lang: "ar"
+        };
+        const mBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(mBlob);
+        document.head.appendChild(link);
+      } catch (e) {}
+
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    }
+
+    function downloadPWAServiceWorkerFile() {
+      const swCode = `const CACHE_NAME = 'east-gaza-db-v1';
+const ASSETS = ['./', './index.html'];
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(self.clients.claim());
+});
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
+  e.respondWith(
+    fetch(e.request).then(res => {
+      const copy = res.clone();
+      caches.open(CACHE_NAME).then(c => c.put(e.request, copy)).catch(() => {});
+      return res;
+    }).catch(() => caches.match(e.request).then(r => r || caches.match('./index.html')))
+  );
+});`;
+      triggerTextDownload(swCode, 'sw.js', 'application/javascript');
+      showToast('تم تنزيل sw.js — ارفعه في GitHub بجانب index.html ✓', 'success');
+    }
+
+    function downloadPWAManifestFile() {
+      const manifestJson = JSON.stringify({
+        name: "منطقة شرق غزة - نظام إدارة قاعدة البيانات الموحدة",
+        short_name: "شرق غزة DB",
+        start_url: "./index.html",
+        display: "standalone",
+        background_color: "#e9eef5",
+        theme_color: "#13315c",
+        dir: "rtl",
+        lang: "ar"
+      }, null, 2);
+      triggerTextDownload(manifestJson, 'manifest.json', 'application/json');
+      showToast('تم تنزيل manifest.json — ارفعه في GitHub بجانب index.html ✓', 'success');
+    }
+
+    function triggerTextDownload(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    // ==================== 1. إشعارات وصندوق تأكيد بدون alert/confirm ====================
     let toastTimer = null;
     function showToast(msg, type = 'info') {
       const banner = document.getElementById('toastBanner');
@@ -704,7 +933,7 @@
       showToast('تم نسخ الرابط إلى الحافظة ✓', 'success');
     }
 
-    // ==================== 1. قاعدة البيانات المحلية (IndexedDB) ====================
+    // ==================== 2. قاعدة البيانات المحلية (IndexedDB) ====================
     function openIndexedDB() {
       return new Promise((resolve, reject) => {
         const req = indexedDB.open('EastGazaUnifiedDB_v3', 1);
@@ -754,7 +983,7 @@
       });
     }
 
-    // ==================== 2. إدارة التنقل والرجوع بالسحب (Swipe Back + History) ====================
+    // ==================== 3. إدارة التنقل والرجوع بالسحب (Swipe Back + History) ====================
     function initNavigationGuard() {
       try {
         window.history.replaceState({ rootGuard: true }, '');
@@ -840,23 +1069,24 @@
       pushLayer(modalId);
     }
 
-    // ==================== 3. صلاحيات الأدمن وإظهار/إخفاء أدوات الأدمن ====================
+    // ==================== 4. صلاحيات الأدمن ومصادقة Firebase ====================
     function updateAdminUI() {
       const btn = document.getElementById('adminToggleBtn');
       const sectionBar = document.getElementById('sectionAdminBottomBar');
-      const backupBox = document.getElementById('dashboardAdminBackupBox');
+      const footerTools = document.getElementById('dashboardAdminFooterTools');
 
       if (isAdmin) {
         btn.textContent = '🔓 وضع الأدمن مفعّل';
         btn.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-600 border-b-[3px] border-emerald-800 text-white btn-3d';
         if (sectionBar) sectionBar.classList.remove('hidden');
-        if (backupBox) backupBox.classList.remove('hidden');
+        if (footerTools) footerTools.classList.remove('hidden');
       } else {
         btn.textContent = '🔒 دخول الأدمن';
         btn.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-gradient-to-b from-white to-slate-100 text-slate-700 border border-slate-300 border-b-[3px] border-b-slate-400 btn-3d';
         if (sectionBar) sectionBar.classList.add('hidden');
-        if (backupBox) backupBox.classList.add('hidden');
+        if (footerTools) footerTools.classList.add('hidden');
       }
+      updateTrashBadge();
     }
 
     async function handleAdminAuthClick() {
@@ -865,6 +1095,7 @@
         if (ok) {
           isAdmin = false;
           localStorage.setItem(ADMIN_SESSION_KEY, 'false');
+          if (firebaseAuth) firebaseAuth.signOut().catch(() => {});
           updateAdminUI();
           if (currentSectionId) renderSectionRecords();
           showToast('تم الخروج من وضع الأدمن', 'info');
@@ -882,23 +1113,45 @@
       setTimeout(() => document.getElementById('adminLoginPasswordInput').focus(), 80);
     }
 
-    function submitAdminLogin(e) {
+    async function submitAdminLogin(e) {
       e.preventDefault();
+      const email = document.getElementById('adminLoginEmailInput').value.trim();
       const pwd = document.getElementById('adminLoginPasswordInput').value;
-      if (pwd === ADMIN_PASSWORD) {
-        isAdmin = true;
-        localStorage.setItem(ADMIN_SESSION_KEY, 'true');
-        closeTopLayer();
-        updateAdminUI();
-        if (currentSectionId) renderSectionRecords();
-        showToast('تم تفعيل صلاحيات الأدمن بنجاح ✓', 'success');
-        if (typeof pendingAdminCallback === 'function') {
-          const cb = pendingAdminCallback;
-          pendingAdminCallback = null;
-          cb();
+      const errEl = document.getElementById('adminLoginErrorMsg');
+
+      // 1. محاولة المصادقة عبر Firebase Authentication إذا تم إدخال البريد الإلكتروني
+      if (email && firebaseAuth && navigator.onLine) {
+        try {
+          await firebaseAuth.signInWithEmailAndPassword(email, pwd);
+          completeAdminUnlock();
+          return;
+        } catch (authErr) {
+          if (pwd !== ADMIN_FALLBACK_PASSWORD) {
+            errEl.classList.remove('hidden');
+            return;
+          }
         }
+      }
+
+      // 2. التحقق بكلمة المرور الاحتياطية (تعمل أوفلاين وعند عدم تفعيل حساب البريد بعد)
+      if (pwd === ADMIN_FALLBACK_PASSWORD) {
+        completeAdminUnlock();
       } else {
-        document.getElementById('adminLoginErrorMsg').classList.remove('hidden');
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function completeAdminUnlock() {
+      isAdmin = true;
+      localStorage.setItem(ADMIN_SESSION_KEY, 'true');
+      closeTopLayer();
+      updateAdminUI();
+      if (currentSectionId) renderSectionRecords();
+      showToast('تم تفعيل صلاحيات الأدمن بنجاح ✓', 'success');
+      if (typeof pendingAdminCallback === 'function') {
+        const cb = pendingAdminCallback;
+        pendingAdminCallback = null;
+        cb();
       }
     }
 
@@ -911,11 +1164,12 @@
       openAdminLoginModal();
     }
 
-    // ==================== 4. التزامن السحابي مع Firebase (Offline-First) ====================
+    // ==================== 5. التزامن السحابي وطابور المزامنة (Sync Queue) ====================
     function initCloudSync() {
       try {
         if (!firebase.apps.length) firebase.initializeApp(HARDCODED_FIREBASE_CONFIG);
         firestoreDb = firebase.firestore();
+        firebaseAuth = firebase.auth();
 
         firestoreDb.collection('east_gaza_config').doc('ai').onSnapshot(doc => {
           if (doc.exists && doc.data().geminiApiKey) {
@@ -930,7 +1184,7 @@
             const remoteRec = change.doc.data();
             if (!remoteRec || !remoteRec.id) continue;
             const localIdx = allRecords.findIndex(r => r.id === remoteRec.id);
-            if (remoteRec.deleted) {
+            if (remoteRec.permanentlyDeleted) {
               if (localIdx !== -1) {
                 allRecords.splice(localIdx, 1);
                 await idbDelete('records', remoteRec.id);
@@ -938,6 +1192,7 @@
               }
             } else {
               if (localIdx === -1 || (remoteRec.updatedAt || 0) > (allRecords[localIdx].updatedAt || 0)) {
+                remoteRec.synced = true;
                 if (localIdx === -1) allRecords.push(remoteRec);
                 else allRecords[localIdx] = remoteRec;
                 await idbPut('records', remoteRec);
@@ -946,37 +1201,56 @@
             }
           }
           if (changed) {
-            renderSidebar();
-            renderCompactGrid(document.getElementById('globalSearchInput').value);
-            if (currentSectionId) renderSectionRecords();
+            refreshAllUI();
           }
-          updateConnectionBadge();
-        }, () => updateConnectionBadge(true));
+          updateConnectionAndQueueBadge();
+        }, () => updateConnectionAndQueueBadge(true));
 
         flushUnsyncedRecords();
       } catch (e) {
         console.error('Firebase init error:', e);
-        updateConnectionBadge(true);
+        updateConnectionAndQueueBadge(true);
       }
     }
 
-    function updateConnectionBadge(hasError = false) {
+    function getPendingSyncCount() {
+      return allRecords.filter(r => r.synced === false).length;
+    }
+
+    function updateConnectionAndQueueBadge(hasError = false) {
       const badge = document.getElementById('syncBadge');
       const text = document.getElementById('syncText');
+      const dot = document.getElementById('syncDot');
+      const pendingCount = getPendingSyncCount();
+
       if (!navigator.onLine) {
-        text.textContent = 'أوفلاين (محفوظ)';
-        badge.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 border-b-[2px] border-b-amber-300';
+        text.textContent = pendingCount > 0 ? `أوفلاين • بانتظار المزامنة (${pendingCount})` : 'أوفلاين (محفوظ)';
+        badge.className = 'cursor-pointer inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200 border-b-[2px] border-b-amber-300';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
+      } else if (pendingCount > 0) {
+        text.textContent = `⏳ بانتظار المزامنة (${pendingCount})`;
+        badge.className = 'cursor-pointer inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold bg-blue-50 text-blue-800 border border-blue-200 border-b-[2px] border-b-blue-300';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-blue-500 animate-ping';
       } else if (hasError) {
         text.textContent = 'محلي';
-        badge.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 border-b-[2px] border-b-amber-300';
+        badge.className = 'cursor-pointer inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 border-b-[2px] border-b-amber-300';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
       } else {
         text.textContent = 'متزامن للجميع';
-        badge.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 border-b-[2px] border-b-emerald-300';
+        badge.className = 'cursor-pointer inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 border-b-[2px] border-b-emerald-300';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse';
       }
     }
 
-    window.addEventListener('online', () => { updateConnectionBadge(); flushUnsyncedRecords(); showToast('عاد الاتصال بالإنترنت، جاري المزامنة...', 'success'); });
-    window.addEventListener('offline', () => { updateConnectionBadge(); showToast('أنت تعمل أوفلاين، سيتم حفظ التعديلات ومزامنتها لاحقاً', 'warn'); });
+    window.addEventListener('online', () => {
+      updateConnectionAndQueueBadge();
+      flushUnsyncedRecords();
+      showToast('عاد الاتصال بالإنترنت، جاري مزامنة الطابور...', 'success');
+    });
+    window.addEventListener('offline', () => {
+      updateConnectionAndQueueBadge();
+      showToast('أنت تعمل أوفلاين، التعديلات محفوظة وستُزامن تلقائياً', 'warn');
+    });
 
     async function persistAndSyncRecord(record, filePayload = null) {
       record.updatedAt = Date.now();
@@ -987,7 +1261,7 @@
       }
 
       const idx = allRecords.findIndex(r => r.id === record.id);
-      if (record.deleted) {
+      if (record.permanentlyDeleted) {
         if (idx !== -1) allRecords.splice(idx, 1);
         await idbDelete('records', record.id);
       } else {
@@ -996,10 +1270,8 @@
         await idbPut('records', record);
       }
 
-      renderSidebar();
-      renderCompactGrid();
-      if (currentSectionId) renderSectionRecords();
-      showToast(record.deleted ? 'تم الحذف بنجاح' : 'تم الحفظ بنجاح ✓', 'success');
+      refreshAllUI();
+      updateConnectionAndQueueBadge();
 
       if (firestoreDb && navigator.onLine) {
         try {
@@ -1009,9 +1281,10 @@
           const cloudCopy = { ...record, synced: true };
           await firestoreDb.collection('east_gaza_records').doc(record.id).set(cloudCopy);
           record.synced = true;
-          if (!record.deleted) await idbPut('records', record);
+          if (!record.permanentlyDeleted) await idbPut('records', record);
+          updateConnectionAndQueueBadge();
         } catch (err) {
-          console.warn('Queued for sync when online:', err);
+          updateConnectionAndQueueBadge();
         }
       }
     }
@@ -1032,6 +1305,7 @@
       }
     }
 
+    // التحميل عند الطلب (On-Demand Download): لا يُحمّل الملف الكبير إلا عند فتحه
     async function fetchFileFromLocalOrCloud(fileId) {
       let localFile = await idbGet('files', fileId);
       if (localFile && localFile.data) return localFile;
@@ -1055,29 +1329,101 @@
       return null;
     }
 
-    async function flushUnsyncedRecords() {
-      if (!firestoreDb || !navigator.onLine) return;
-      for (const rec of allRecords) {
-        if (!rec.synced) {
-          try {
-            if (rec.fileId) {
-              const f = await idbGet('files', rec.fileId);
-              if (f) await uploadFileChunksToCloud(f);
-            }
-            const copy = { ...rec, synced: true };
-            await firestoreDb.collection('east_gaza_records').doc(rec.id).set(copy);
-            rec.synced = true;
-            await idbPut('records', rec);
-          } catch (e) {}
-        }
+    async function flushUnsyncedRecords(manualTrigger = false) {
+      if (!firestoreDb || !navigator.onLine) {
+        if (manualTrigger) showToast('لا يوجد اتصال بالإنترنت حالياً.', 'warn');
+        return;
       }
+      const pending = allRecords.filter(r => r.synced === false);
+      if (pending.length === 0) {
+        if (manualTrigger) showToast('جميع البيانات متزامنة بالكامل ✓', 'success');
+        return;
+      }
+      for (const rec of pending) {
+        try {
+          if (rec.fileId) {
+            const f = await idbGet('files', rec.fileId);
+            if (f) await uploadFileChunksToCloud(f);
+          }
+          const copy = { ...rec, synced: true };
+          await firestoreDb.collection('east_gaza_records').doc(rec.id).set(copy);
+          rec.synced = true;
+          await idbPut('records', rec);
+        } catch (e) {}
+      }
+      updateConnectionAndQueueBadge();
+      if (manualTrigger) showToast('تمت مزامنة كافة التعديلات بنجاح ✓', 'success');
     }
 
-    // ==================== 5. عرض الواجهة والأقسام الـ 12 البارزة 3D بالألوان الهادئة ====================
+    // ==================== 6. المؤشرات الإحصائية، التعميمات المثبتة، والأقسام الـ 12 ====================
+    function refreshAllUI() {
+      renderPinnedAnnouncements();
+      renderKPIStrip();
+      renderSidebar();
+      renderCompactGrid();
+      populateCentersDatalist();
+      updateTrashBadge();
+      if (currentSectionId) renderSectionRecords();
+      if (activeGlobalQuery) executeGlobalSearch();
+    }
+
+    function renderPinnedAnnouncements() {
+      const wrap = document.getElementById('pinnedAnnouncementsWrap');
+      const pinned = allRecords.filter(r => !r.deleted && !r.permanentlyDeleted && r.pinned);
+      if (pinned.length === 0) {
+        wrap.classList.add('hidden');
+        wrap.innerHTML = '';
+        return;
+      }
+      wrap.classList.remove('hidden');
+      wrap.innerHTML = pinned.map(item => `
+        <div style="background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);" class="tile-3d rounded-2xl border border-amber-300 border-b-[4px] border-b-amber-500 p-2.5 flex items-start justify-between gap-2">
+          <div class="flex items-start gap-2 min-w-0">
+            <span class="w-7 h-7 rounded-xl bg-amber-500 text-white flex items-center justify-center text-sm shrink-0 shadow-xs">📌</span>
+            <div class="min-w-0">
+              <div class="text-[10px] font-extrabold text-amber-800">تعميم مثبت من المستجدات</div>
+              <h4 class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(item.title)}</h4>
+              ${item.notes ? `<p class="text-[11px] text-slate-700 line-clamp-2 mt-0.5">${escapeHtml(item.notes)}</p>` : ''}
+            </div>
+          </div>
+          <button onclick="navigateToSection('updates')" class="px-2 py-1 rounded-lg bg-white/90 border border-amber-300 text-[10px] font-extrabold text-amber-900 shrink-0">التفاصيل</button>
+        </div>
+      `).join('');
+    }
+
+    function sumNumericField(sectionId) {
+      let total = 0;
+      const items = allRecords.filter(r => r.sectionId === sectionId && !r.deleted && !r.permanentlyDeleted);
+      items.forEach(r => {
+        const n = parseFloat(String(r.count || '').replace(/[^\d.]/g, ''));
+        if (!isNaN(n)) total += n;
+      });
+      return total > 0 ? total.toLocaleString('en-US') : items.length;
+    }
+
+    function renderKPIStrip() {
+      const strip = document.getElementById('kpiStripSection');
+      const kpis = [
+        { label: 'الطلاب المسجلين', val: sumNumericField('students'), icon: '🎓', sec: 'students', theme: PASTEL_3D_THEMES.purple },
+        { label: 'الكادر والموظفين', val: sumNumericField('employees'), icon: '👥', sec: 'employees', theme: PASTEL_3D_THEMES.sky },
+        { label: 'الحضور اليومي', val: sumNumericField('attendance'), icon: '📋', sec: 'attendance', theme: PASTEL_3D_THEMES.red },
+        { label: 'تقارير البسكوت', val: sumNumericField('biscuit'), icon: '🍪', sec: 'biscuit', theme: PASTEL_3D_THEMES.lime }
+      ];
+      strip.innerHTML = kpis.map(k => `
+        <button onclick="navigateToSection('${k.sec}')" style="background: ${k.theme.grad};" class="tile-3d rounded-xl border ${k.theme.cls} p-2 text-right flex items-center justify-between gap-1.5">
+          <div class="min-w-0">
+            <div class="text-[10px] font-bold opacity-85 truncate">${k.label}</div>
+            <div class="text-sm font-extrabold mt-0.5">${k.val}</div>
+          </div>
+          <span class="text-base shrink-0">${k.icon}</span>
+        </button>
+      `).join('');
+    }
+
     function renderSidebar() {
       const nav = document.getElementById('sidebarNavList');
       nav.innerHTML = SECTIONS.map(sec => {
-        const count = allRecords.filter(r => r.sectionId === sec.id && !r.deleted).length;
+        const count = allRecords.filter(r => r.sectionId === sec.id && !r.deleted && !r.permanentlyDeleted).length;
         const active = currentSectionId === sec.id
           ? 'bg-blue-600/90 border-b-2 border-blue-900 text-white'
           : 'bg-slate-800/60 hover:bg-slate-800 border-b-2 border-slate-950 text-slate-300';
@@ -1093,23 +1439,19 @@
       }).join('');
     }
 
-    function renderCompactGrid(filterText = '') {
+    function renderCompactGrid() {
       const grid = document.getElementById('compactSectionsGrid');
-      const q = (filterText || '').trim().toLowerCase();
+      const q = activeGlobalQuery.trim().toLowerCase();
 
       const filtered = SECTIONS.filter(sec => {
         if (!q) return true;
         const inSec = sec.name.toLowerCase().includes(q) || sec.desc.toLowerCase().includes(q);
-        const inRec = allRecords.some(r => r.sectionId === sec.id && !r.deleted && (
-          (r.title && r.title.toLowerCase().includes(q)) ||
-          (r.notes && r.notes.toLowerCase().includes(q)) ||
-          (r.fileName && r.fileName.toLowerCase().includes(q))
-        ));
+        const inRec = allRecords.some(r => r.sectionId === sec.id && !r.deleted && !r.permanentlyDeleted && recordMatchesQuery(r, q));
         return inSec || inRec;
       });
 
       grid.innerHTML = filtered.map(sec => {
-        const count = allRecords.filter(r => r.sectionId === sec.id && !r.deleted).length;
+        const count = allRecords.filter(r => r.sectionId === sec.id && !r.deleted && !r.permanentlyDeleted).length;
         const theme = PASTEL_3D_THEMES[sec.color] || PASTEL_3D_THEMES.blue;
         return `
           <button onclick="navigateToSection('${sec.id}')" style="background: ${theme.grad};" class="tile-3d rounded-2xl border ${theme.cls} p-3 text-right flex flex-col justify-between">
@@ -1129,7 +1471,100 @@
       }).join('');
     }
 
-    function navigateToSection(sectionId) {
+    // ==================== 7. محرك البحث مع زر 🔎 والتظليل الأصفر ====================
+    function recordMatchesQuery(r, q) {
+      return (
+        (r.title && r.title.toLowerCase().includes(q)) ||
+        (r.centerName && r.centerName.toLowerCase().includes(q)) ||
+        (r.count && r.count.toLowerCase().includes(q)) ||
+        (r.location && r.location.toLowerCase().includes(q)) ||
+        (r.notes && r.notes.toLowerCase().includes(q)) ||
+        (r.fileName && r.fileName.toLowerCase().includes(q)) ||
+        (r.searchIndex && r.searchIndex.toLowerCase().includes(q))
+      );
+    }
+
+    function highlightTextYellow(text, query) {
+      const safe = escapeHtml(text || '');
+      const q = (query || '').trim();
+      if (!q) return safe;
+      const escapedQ = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(`(${escapedQ})`, 'gi');
+      return safe.replace(regex, '<mark class="search-hl-yellow">$1</mark>');
+    }
+
+    function executeGlobalSearch() {
+      const inp = document.getElementById('globalSearchInput');
+      activeGlobalQuery = inp.value.trim();
+      const clearBtn = document.getElementById('clearGlobalSearchBtn');
+      const resultsBox = document.getElementById('globalSearchResultsBox');
+
+      renderCompactGrid();
+
+      if (!activeGlobalQuery) {
+        clearBtn.classList.add('hidden');
+        resultsBox.classList.add('hidden');
+        resultsBox.innerHTML = '';
+        return;
+      }
+
+      clearBtn.classList.remove('hidden');
+      const q = activeGlobalQuery.toLowerCase();
+      const matches = allRecords.filter(r => !r.deleted && !r.permanentlyDeleted && recordMatchesQuery(r, q));
+
+      resultsBox.classList.remove('hidden');
+      if (matches.length === 0) {
+        resultsBox.innerHTML = `<p class="text-xs text-slate-500 text-center py-2">لا توجد سجلات أو ملفات مطابقة لـ "${escapeHtml(activeGlobalQuery)}"</p>`;
+        return;
+      }
+
+      resultsBox.innerHTML = `
+        <div class="text-[11px] font-extrabold text-blue-800 px-1">نتائج البحث المطابقة (${matches.length}):</div>
+        <div class="max-h-56 overflow-y-auto space-y-1.5">
+          ${matches.map(r => {
+            const sec = SECTIONS.find(s => s.id === r.sectionId);
+            const openBtn = r.fileId
+              ? `<button onclick="openInAppFileViewer('${r.fileId}', '${escapeHtml(r.fileName || r.title)}', '${escapeHtml(r.fileMime || '')}', '${escapeHtml(activeGlobalQuery)}')" class="px-2 py-1 rounded-lg bg-amber-400 text-slate-950 text-[10px] font-extrabold shrink-0">فتح وتظليل بالأصفر</button>`
+              : `<button onclick="navigateToSection('${r.sectionId}', '${escapeHtml(activeGlobalQuery)}')" class="px-2 py-1 rounded-lg bg-blue-600 text-white text-[10px] font-extrabold shrink-0">فتح القسم</button>`;
+            return `
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-2 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-[10px] font-bold text-slate-500">${sec ? sec.icon + ' ' + sec.name : ''} ${r.centerName ? '• 🏫 ' + highlightTextYellow(r.centerName, activeGlobalQuery) : ''}</div>
+                  <div class="text-xs font-extrabold text-slate-800 truncate">${highlightTextYellow(r.title, activeGlobalQuery)}</div>
+                </div>
+                ${openBtn}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function clearGlobalSearch() {
+      document.getElementById('globalSearchInput').value = '';
+      activeGlobalQuery = '';
+      document.getElementById('clearGlobalSearchBtn').classList.add('hidden');
+      document.getElementById('globalSearchResultsBox').classList.add('hidden');
+      renderCompactGrid();
+    }
+
+    function executeSectionSearch() {
+      activeSectionQuery = document.getElementById('sectionSearchInput').value.trim();
+      const clearBtn = document.getElementById('clearSectionSearchBtn');
+      if (activeSectionQuery) clearBtn.classList.remove('hidden');
+      else clearBtn.classList.add('hidden');
+      renderSectionRecords();
+    }
+
+    function clearSectionSearch() {
+      document.getElementById('sectionSearchInput').value = '';
+      activeSectionQuery = '';
+      document.getElementById('clearSectionSearchBtn').classList.add('hidden');
+      renderSectionRecords();
+    }
+
+    // ==================== 8. التنقل إلى الأقسام وعرض السجلات وتكرار التقارير ====================
+    function navigateToSection(sectionId, prefillSearch = '') {
       if (layerStack.includes('drawer')) closeTopLayer();
       currentSectionId = sectionId;
       const sec = SECTIONS.find(s => s.id === sectionId);
@@ -1138,13 +1573,17 @@
       const theme = PASTEL_3D_THEMES[sec.color] || PASTEL_3D_THEMES.blue;
       const headerCard = document.getElementById('sectionHeaderCard');
       headerCard.style.background = theme.grad;
-      headerCard.className = `panel-3d rounded-2xl border p-3 flex items-center justify-between gap-2 ${theme.cls}`;
+      headerCard.className = `panel-3d rounded-2xl border p-3 flex flex-wrap items-center justify-between gap-2 ${theme.cls}`;
 
       document.getElementById('dashboardView').classList.add('hidden');
       document.getElementById('sectionDetailView').classList.remove('hidden');
       document.getElementById('detailSectionTitle').textContent = `${sec.order}. ${sec.name}`;
       document.getElementById('detailSectionSubtitle').textContent = sec.desc;
-      document.getElementById('sectionSearchInput').value = '';
+
+      activeSectionQuery = prefillSearch || '';
+      document.getElementById('sectionSearchInput').value = activeSectionQuery;
+      if (activeSectionQuery) document.getElementById('clearSectionSearchBtn').classList.remove('hidden');
+      else document.getElementById('clearSectionSearchBtn').classList.add('hidden');
 
       updateAdminUI();
       renderSidebar();
@@ -1159,7 +1598,7 @@
       document.getElementById('dashboardView').classList.remove('hidden');
       updateAdminUI();
       renderSidebar();
-      renderCompactGrid(document.getElementById('globalSearchInput').value);
+      renderCompactGrid();
     }
 
     function navigateToDashboard() {
@@ -1174,15 +1613,11 @@
     function renderSectionRecords() {
       if (!currentSectionId) return;
       const container = document.getElementById('recordsListContainer');
-      const q = document.getElementById('sectionSearchInput').value.trim().toLowerCase();
+      const sec = SECTIONS.find(s => s.id === currentSectionId);
+      const q = activeSectionQuery.trim().toLowerCase();
 
-      const items = allRecords.filter(r => r.sectionId === currentSectionId && !r.deleted && (
-        !q ||
-        (r.title && r.title.toLowerCase().includes(q)) ||
-        (r.count && r.count.toLowerCase().includes(q)) ||
-        (r.location && r.location.toLowerCase().includes(q)) ||
-        (r.notes && r.notes.toLowerCase().includes(q)) ||
-        (r.fileName && r.fileName.toLowerCase().includes(q))
+      const items = allRecords.filter(r => r.sectionId === currentSectionId && !r.deleted && !r.permanentlyDeleted && (
+        !q || recordMatchesQuery(r, q)
       ));
 
       if (items.length === 0) {
@@ -1196,10 +1631,18 @@
       }
 
       container.innerHTML = items.map(rec => {
+        const pinBtn = (isAdmin && currentSectionId === 'updates')
+          ? `<button onclick="togglePinRecord('${rec.id}')" class="px-2 py-1 rounded-lg ${rec.pinned ? 'bg-amber-400 text-slate-950' : 'bg-amber-50 text-amber-800 border border-amber-200'} text-[11px] font-extrabold">${rec.pinned ? '📌 مثبت' : '📌 تثبيت'}</button>`
+          : '';
+        const repeatBtn = (isAdmin && rec.kind === 'text' && sec && sec.repeatable)
+          ? `<button onclick="duplicateRecordToday('${rec.id}')" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border-b-2 border-emerald-200 text-emerald-800 text-[11px] font-extrabold">📋 تكرار</button>`
+          : '';
         const adminControls = isAdmin ? `
-          <div class="flex items-center gap-1 shrink-0">
+          <div class="flex flex-wrap items-center gap-1 shrink-0">
+            ${pinBtn}
+            ${repeatBtn}
             ${rec.kind === 'text' ? `<button onclick="editTextRecord('${rec.id}')" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 border-b-2 border-slate-300 text-slate-700 text-[11px] font-bold">تعديل</button>` : ''}
-            <button onclick="deleteRecord('${rec.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border-b-2 border-rose-200 text-rose-600 text-[11px] font-bold">حذف</button>
+            <button onclick="moveRecordToTrash('${rec.id}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border-b-2 border-rose-200 text-rose-600 text-[11px] font-bold">حذف</button>
           </div>
         ` : '';
 
@@ -1209,14 +1652,14 @@
           const isExcel = (rec.fileName || '').toLowerCase().match(/\.(xlsx|xls|csv)$/);
           const badgeTxt = isAdmin && (isWord || isExcel) ? 'فتح وتعديل' : 'عرض كلي';
           specialActionHtml = `
-            <button onclick="openInAppFileViewer('${rec.fileId}', '${escapeHtml(rec.fileName || rec.title)}', '${escapeHtml(rec.fileMime || '')}')" style="background: linear-gradient(180deg, #ffffff 0%, #e0e7ff 100%);" class="w-full mt-1.5 py-2 px-3 rounded-xl border border-indigo-200 border-b-[4px] border-b-indigo-400 text-indigo-900 text-xs font-extrabold flex items-center justify-between gap-2 tile-3d">
-              <span class="truncate">📂 فتح الملف داخل التطبيق: ${escapeHtml(rec.fileName || rec.title)}</span>
+            <button onclick="openInAppFileViewer('${rec.fileId}', '${escapeHtml(rec.fileName || rec.title)}', '${escapeHtml(rec.fileMime || '')}', '${escapeHtml(activeSectionQuery)}')" style="background: linear-gradient(180deg, #ffffff 0%, #e0e7ff 100%);" class="w-full mt-1.5 py-2 px-3 rounded-xl border border-indigo-200 border-b-[4px] border-b-indigo-400 text-indigo-900 text-xs font-extrabold flex items-center justify-between gap-2 tile-3d">
+              <span class="truncate">📂 فتح الملف داخل التطبيق: ${highlightTextYellow(rec.fileName || rec.title, activeSectionQuery)}</span>
               <span class="shrink-0 text-[11px] bg-indigo-600 border-b-2 border-indigo-800 text-white px-2.5 py-0.5 rounded-lg">${badgeTxt}</span>
             </button>
           `;
         } else if (rec.kind === 'photo' && rec.fileId) {
           specialActionHtml = `
-            <button onclick="openInAppFileViewer('${rec.fileId}', '${escapeHtml(rec.title)}', 'image/jpeg')" style="background: linear-gradient(180deg, #ffffff 0%, #ccfbf1 100%);" class="w-full mt-1.5 py-2 px-3 rounded-xl border border-teal-200 border-b-[4px] border-b-teal-400 text-teal-900 text-xs font-extrabold flex items-center justify-between tile-3d">
+            <button onclick="openInAppFileViewer('${rec.fileId}', '${escapeHtml(rec.title)}', 'image/jpeg', '')" style="background: linear-gradient(180deg, #ffffff 0%, #ccfbf1 100%);" class="w-full mt-1.5 py-2 px-3 rounded-xl border border-teal-200 border-b-[4px] border-b-teal-400 text-teal-900 text-xs font-extrabold flex items-center justify-between tile-3d">
               <span>🖼️ معاينة الصورة داخل التطبيق</span>
               <span class="text-[11px] bg-teal-600 border-b-2 border-teal-800 text-white px-2.5 py-0.5 rounded-lg">فتح الصورة</span>
             </button>
@@ -1235,40 +1678,92 @@
         return `
           <div class="panel-3d rounded-2xl border border-slate-200 border-b-[5px] border-b-slate-300 p-3 space-y-1.5">
             <div class="flex items-start justify-between gap-2">
-              <h4 class="font-extrabold text-xs sm:text-sm text-slate-800">${escapeHtml(rec.title)}</h4>
+              <h4 class="font-extrabold text-xs sm:text-sm text-slate-800">${highlightTextYellow(rec.title, activeSectionQuery)}</h4>
               ${adminControls}
             </div>
             <div class="flex flex-wrap gap-1.5 text-[11px]">
-              ${rec.count ? `<span class="px-2 py-0.5 rounded-lg bg-blue-50 border border-blue-200 border-b-2 text-blue-700 font-bold">📊 ${escapeHtml(rec.count)}</span>` : ''}
-              ${rec.location ? `<span class="px-2 py-0.5 rounded-lg bg-slate-100 border border-slate-200 border-b-2 text-slate-700 font-semibold">📍 ${escapeHtml(rec.location)}</span>` : ''}
+              ${rec.centerName ? `<button onclick="openCenterHubModal('${escapeHtml(rec.centerName)}')" class="px-2 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200 border-b-2 text-emerald-800 font-extrabold">🏫 ${highlightTextYellow(rec.centerName, activeSectionQuery)}</button>` : ''}
+              ${rec.count ? `<span class="px-2 py-0.5 rounded-lg bg-blue-50 border border-blue-200 border-b-2 text-blue-700 font-bold">📊 ${highlightTextYellow(rec.count, activeSectionQuery)}</span>` : ''}
+              ${rec.location ? `<span class="px-2 py-0.5 rounded-lg bg-slate-100 border border-slate-200 border-b-2 text-slate-700 font-semibold">📍 ${highlightTextYellow(rec.location, activeSectionQuery)}</span>` : ''}
             </div>
-            ${rec.notes ? `<p class="text-xs text-slate-600 leading-relaxed whitespace-pre-line pt-0.5">${escapeHtml(rec.notes)}</p>` : ''}
+            ${rec.notes ? `<p class="text-xs text-slate-600 leading-relaxed whitespace-pre-line pt-0.5">${highlightTextYellow(rec.notes, activeSectionQuery)}</p>` : ''}
             ${specialActionHtml}
           </div>
         `;
       }).join('');
     }
 
-    // ==================== 6. إضافة وتعديل السجلات النصية والروابط والملفات ====================
+    async function togglePinRecord(id) {
+      const rec = allRecords.find(r => r.id === id);
+      if (!rec) return;
+      rec.pinned = !rec.pinned;
+      await persistAndSyncRecord(rec);
+      showToast(rec.pinned ? 'تم تثبيت التعميم في الواجهة الرئيسية 📌' : 'تم إلغاء تثبيت التعميم', 'success');
+    }
+
+    function duplicateRecordToday(id) {
+      const rec = allRecords.find(r => r.id === id);
+      if (!rec) return;
+      const today = new Date().toISOString().slice(0, 10);
+      openTextRecordModal({
+        title: rec.title,
+        centerName: rec.centerName || '',
+        count: rec.count || '',
+        location: today,
+        notes: rec.notes || ''
+      });
+      showToast('تم استنساخ التقرير بتاريخ اليوم — عدّل الأرقام واحفظ ✓', 'info');
+    }
+
+    // ==================== 9. إضافة وتعديل السجلات والملفات والروابط وفهرسة البحث ====================
+    function populateCentersDatalist() {
+      const dl = document.getElementById('centersDatalist');
+      const sel = document.getElementById('centerHubSelect');
+      const centerNames = new Set();
+      allRecords.filter(r => !r.deleted && !r.permanentlyDeleted).forEach(r => {
+        if (r.sectionId === 'centers' && r.title) centerNames.add(r.title.trim());
+        if (r.centerName) centerNames.add(r.centerName.trim());
+      });
+      const sorted = Array.from(centerNames).sort((a, b) => a.localeCompare(b, 'ar'));
+      if (dl) dl.innerHTML = sorted.map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
+      if (sel) {
+        const prev = sel.value;
+        sel.innerHTML = `<option value="">-- اختر المركز أو المدرسة (${sorted.length}) --</option>` +
+          sorted.map(n => `<option value="${escapeHtml(n)}" ${prev === n ? 'selected' : ''}>🏫 ${escapeHtml(n)}</option>`).join('');
+      }
+    }
+
     function openTextRecordModal(prefill = null) {
-      document.getElementById('textModalTitle').textContent = prefill ? '✨ مراجعة البيانات المستخرجة' : '📝 إضافة سجل جديد';
+      const sec = SECTIONS.find(s => s.id === currentSectionId);
+      document.getElementById('textModalTitle').textContent = prefill ? '✨ مراجعة البيانات / تكرار التقرير' : '📝 إضافة سجل جديد';
       document.getElementById('editRecordId').value = '';
       document.getElementById('fieldTitle').value = prefill ? (prefill.title || '') : '';
+      document.getElementById('fieldCenterName').value = prefill ? (prefill.centerName || '') : '';
       document.getElementById('fieldCount').value = prefill ? (prefill.count || '') : '';
-      document.getElementById('fieldLocation').value = prefill ? (prefill.location || '') : '';
+      document.getElementById('fieldLocation').value = prefill ? (prefill.location || '') : new Date().toISOString().slice(0, 10);
       document.getElementById('fieldNotes').value = prefill ? (prefill.notes || '') : '';
+      document.getElementById('fieldPinned').checked = false;
+
+      document.getElementById('centerLinkFieldWrap').classList.toggle('hidden', !(sec && sec.hasCenter));
+      document.getElementById('pinUpdateOptionWrap').classList.toggle('hidden', currentSectionId !== 'updates');
       openModal('textRecordModal');
     }
 
     function editTextRecord(id) {
       const rec = allRecords.find(r => r.id === id);
       if (!rec) return;
+      const sec = SECTIONS.find(s => s.id === currentSectionId);
       document.getElementById('textModalTitle').textContent = '✏️ تعديل السجل';
       document.getElementById('editRecordId').value = rec.id;
       document.getElementById('fieldTitle').value = rec.title || '';
+      document.getElementById('fieldCenterName').value = rec.centerName || '';
       document.getElementById('fieldCount').value = rec.count || '';
       document.getElementById('fieldLocation').value = rec.location || '';
       document.getElementById('fieldNotes').value = rec.notes || '';
+      document.getElementById('fieldPinned').checked = !!rec.pinned;
+
+      document.getElementById('centerLinkFieldWrap').classList.toggle('hidden', !(sec && sec.hasCenter));
+      document.getElementById('pinUpdateOptionWrap').classList.toggle('hidden', currentSectionId !== 'updates');
       openModal('textRecordModal');
     }
 
@@ -1281,18 +1776,22 @@
         sectionId: currentSectionId,
         kind: 'text',
         title: document.getElementById('fieldTitle').value.trim(),
+        centerName: document.getElementById('fieldCenterName').value.trim(),
         count: document.getElementById('fieldCount').value.trim(),
         location: document.getElementById('fieldLocation').value.trim(),
         notes: document.getElementById('fieldNotes').value.trim(),
+        pinned: currentSectionId === 'updates' ? document.getElementById('fieldPinned').checked : false,
         deleted: false
       };
       if (existing && existing.fileId) rec.fileId = existing.fileId;
       closeTopLayer();
       await persistAndSyncRecord(rec);
+      showToast('تم حفظ السجل بنجاح ✓', 'success');
     }
 
     function openAddFileModal() {
       document.getElementById('fileRecordTitle').value = '';
+      document.getElementById('fileRecordCenter').value = '';
       document.getElementById('fileRecordNotes').value = '';
       document.getElementById('directFileInput').value = '';
       document.getElementById('selectedFileNameBadge').classList.add('hidden');
@@ -1311,6 +1810,29 @@
       }
     }
 
+    async function extractSearchIndexFromFile(file, dataUrl) {
+      try {
+        const name = file.name.toLowerCase();
+        const base64 = dataUrl.split(',')[1];
+        if (name.match(/\.(xlsx|xls|csv)$/)) {
+          const wb = XLSX.read(base64, { type: 'base64' });
+          let txt = '';
+          wb.SheetNames.forEach(sn => {
+            txt += ' ' + XLSX.utils.sheet_to_csv(wb.Sheets[sn]);
+          });
+          return txt.slice(0, 12000);
+        }
+        if (name.endsWith('.docx')) {
+          const binary = atob(base64);
+          const bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+          const res = await mammoth.extractRawText({ arrayBuffer: bytes.buffer });
+          return (res.value || '').slice(0, 12000);
+        }
+      } catch (e) {}
+      return '';
+    }
+
     async function saveUploadedFileRecord(e) {
       e.preventDefault();
       const fileInput = document.getElementById('directFileInput');
@@ -1324,6 +1846,7 @@
         reader.readAsDataURL(file);
       });
 
+      const searchIndex = await extractSearchIndexFromFile(file, dataUrl);
       const fileId = 'file_' + Date.now();
       const filePayload = {
         id: fileId,
@@ -1337,19 +1860,23 @@
         sectionId: currentSectionId,
         kind: 'file',
         title: document.getElementById('fileRecordTitle').value.trim(),
+        centerName: document.getElementById('fileRecordCenter').value.trim(),
         notes: document.getElementById('fileRecordNotes').value.trim(),
         fileId: fileId,
         fileName: file.name,
         fileMime: file.type || '',
+        searchIndex: searchIndex,
         deleted: false
       };
 
       closeTopLayer();
       await persistAndSyncRecord(rec, filePayload);
+      showToast('تم حفظ الملف وفهرسته للبحث بنجاح ✓', 'success');
     }
 
     function openAddLinkModal() {
       document.getElementById('linkTitleInput').value = '';
+      document.getElementById('linkCenterInput').value = '';
       document.getElementById('linkUrlInput').value = '';
       document.getElementById('linkNotesInput').value = '';
       openModal('addLinkModal');
@@ -1362,25 +1889,236 @@
         sectionId: currentSectionId,
         kind: 'link',
         title: document.getElementById('linkTitleInput').value.trim(),
+        centerName: document.getElementById('linkCenterInput').value.trim(),
         url: document.getElementById('linkUrlInput').value.trim(),
         notes: document.getElementById('linkNotesInput').value.trim(),
         deleted: false
       };
       closeTopLayer();
       await persistAndSyncRecord(rec);
+      showToast('تم حفظ الرابط بنجاح ✓', 'success');
     }
 
-    async function deleteRecord(id) {
-      const ok = await showConfirmBox('هل تريد حذف هذا العنصر من قاعدة البيانات؟');
+    // ==================== 10. سلة المحذوفات المؤقتة (Trash Bin) ====================
+    function updateTrashBadge() {
+      const deletedCount = allRecords.filter(r => r.deleted && !r.permanentlyDeleted).length;
+      const badge = document.getElementById('trashCountBadge');
+      if (badge) badge.textContent = deletedCount;
+    }
+
+    async function moveRecordToTrash(id) {
+      const ok = await showConfirmBox('هل تريد نقل هذا العنصر إلى سلة المحذوفات المؤقتة؟\n(يمكنك استرجاعه لاحقاً من السلة)');
       if (!ok) return;
       const rec = allRecords.find(r => r.id === id);
       if (!rec) return;
       rec.deleted = true;
-      if (rec.fileId) await idbDelete('files', rec.fileId);
+      rec.deletedAt = Date.now();
       await persistAndSyncRecord(rec);
+      showToast('تم نقل العنصر إلى سلة المحذوفات 🗑️', 'warn');
     }
 
-    // ==================== 7. أداة قص الصورة التفاعلية (Cropper) ====================
+    function openTrashModal() {
+      renderTrashItemsList();
+      openModal('trashModal');
+    }
+
+    function renderTrashItemsList() {
+      const list = document.getElementById('trashItemsList');
+      const trashed = allRecords.filter(r => r.deleted && !r.permanentlyDeleted);
+      if (trashed.length === 0) {
+        list.innerHTML = `<div class="p-6 text-center text-xs font-bold text-slate-400">سلة المحذوفات فارغة حالياً ✨</div>`;
+        return;
+      }
+      list.innerHTML = trashed.map(rec => {
+        const sec = SECTIONS.find(s => s.id === rec.sectionId);
+        return `
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[10px] font-bold text-slate-500">${sec ? sec.icon + ' ' + sec.name : ''}</div>
+              <div class="text-xs font-extrabold text-slate-800 truncate">${escapeHtml(rec.title)}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="restoreFromTrash('${rec.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-extrabold btn-3d">♻️ استرجاع</button>
+              <button onclick="permanentlyDeleteRecord('${rec.id}')" class="px-2 py-1.5 rounded-lg bg-rose-600 text-white text-[11px] font-extrabold btn-3d">🔥 نهائي</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function restoreFromTrash(id) {
+      const rec = allRecords.find(r => r.id === id);
+      if (!rec) return;
+      rec.deleted = false;
+      delete rec.deletedAt;
+      await persistAndSyncRecord(rec);
+      renderTrashItemsList();
+      showToast('تم استرجاع العنصر إلى قسمه الأصلي ✓', 'success');
+    }
+
+    async function permanentlyDeleteRecord(id) {
+      const ok = await showConfirmBox('تحذير: سيتم حذف هذا العنصر نهائياً ولن يمكن استرجاعه. هل أنت متأكد؟');
+      if (!ok) return;
+      const rec = allRecords.find(r => r.id === id);
+      if (!rec) return;
+      rec.permanentlyDeleted = true;
+      if (rec.fileId) await idbDelete('files', rec.fileId);
+      await persistAndSyncRecord(rec);
+      renderTrashItemsList();
+      showToast('تم الحذف النهائي ✓', 'info');
+    }
+
+    // ==================== 11. ملف المركز / المدرسة الشامل + تقارير PDF الرسمية ====================
+    function openCenterHubModal(preselectCenter = '') {
+      populateCentersDatalist();
+      const sel = document.getElementById('centerHubSelect');
+      if (preselectCenter) sel.value = preselectCenter;
+      renderCenterHubContent();
+      openModal('centerHubModal');
+    }
+
+    function renderCenterHubContent() {
+      const centerName = document.getElementById('centerHubSelect').value;
+      const box = document.getElementById('centerHubResults');
+      if (!centerName) {
+        box.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">اختر مركزاً أو مدرسة من القائمة أعلاه لعرض كافة بياناته وتقاريره</div>`;
+        return;
+      }
+
+      const related = allRecords.filter(r => !r.deleted && !r.permanentlyDeleted && (
+        (r.centerName && r.centerName.trim() === centerName) ||
+        (r.sectionId === 'centers' && r.title && r.title.trim() === centerName)
+      ));
+
+      if (related.length === 0) {
+        box.innerHTML = `<div class="p-6 text-center text-xs text-slate-500">لا توجد سجلات مرتبطة بهذا المركز بعد</div>`;
+        return;
+      }
+
+      box.innerHTML = related.map(r => {
+        const sec = SECTIONS.find(s => s.id === r.sectionId);
+        return `
+          <div class="bg-white border border-slate-200 rounded-xl p-2.5 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800">${sec ? sec.icon + ' ' + sec.name : ''}</span>
+              ${r.count ? `<span class="text-xs font-extrabold text-blue-700">📊 ${escapeHtml(r.count)}</span>` : ''}
+            </div>
+            <div class="text-xs font-extrabold text-slate-800">${escapeHtml(r.title)}</div>
+            ${r.notes ? `<div class="text-[11px] text-slate-600">${escapeHtml(r.notes)}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function printOfficialSectionReport() {
+      if (!currentSectionId) return;
+      const sec = SECTIONS.find(s => s.id === currentSectionId);
+      const q = activeSectionQuery.trim().toLowerCase();
+      const items = allRecords.filter(r => r.sectionId === currentSectionId && !r.deleted && !r.permanentlyDeleted && (!q || recordMatchesQuery(r, q)));
+      const today = new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
+
+      const rowsHtml = items.map((r, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${escapeHtml(r.title)}</td>
+          <td>${escapeHtml(r.centerName || '-')}</td>
+          <td>${escapeHtml(r.count || '-')}</td>
+          <td>${escapeHtml(r.location || '-')}</td>
+          <td>${escapeHtml(r.notes || r.fileName || r.url || '-')}</td>
+        </tr>
+      `).join('');
+
+      const printArea = document.getElementById('officialPrintArea');
+      printArea.innerHTML = `
+        <div style="border-bottom: 3px solid #13315c; padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <h1 style="font-size: 18px; font-weight: 800; color: #13315c; margin: 0;">منطقة شرق غزة – نظام إدارة قاعدة البيانات الموحدة</h1>
+            <p style="font-size: 13px; font-weight: 700; margin: 4px 0 0 0;">تقرير رسمي: ${escapeHtml(sec.name)}</p>
+          </div>
+          <div style="text-align: left; font-size: 11px;">
+            <div>التاريخ: ${today}</div>
+            <div>عدد السجلات: ${items.length}</div>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>العنوان / الاسم</th>
+              <th>المركز / المدرسة</th>
+              <th>العدد / الكمية</th>
+              <th>الموقع / التاريخ</th>
+              <th>التفاصيل / المرفق</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml || '<tr><td colspan="6" style="text-align:center;">لا توجد بيانات</td></tr>'}</tbody>
+        </table>
+      `;
+      window.print();
+    }
+
+    function printCenterHubPDF() {
+      const centerName = document.getElementById('centerHubSelect').value;
+      if (!centerName) {
+        showToast('اختر مركزاً أولاً لطباعة ملفه الشامل', 'warn');
+        return;
+      }
+      const related = allRecords.filter(r => !r.deleted && !r.permanentlyDeleted && (
+        (r.centerName && r.centerName.trim() === centerName) ||
+        (r.sectionId === 'centers' && r.title && r.title.trim() === centerName)
+      ));
+      const today = new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
+      const printArea = document.getElementById('officialPrintArea');
+      printArea.innerHTML = `
+        <div style="border-bottom: 3px solid #065f46; padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <h1 style="font-size: 18px; font-weight: 800; color: #065f46; margin: 0;">منطقة شرق غزة – ملف المركز الشامل</h1>
+            <p style="font-size: 14px; font-weight: 800; margin: 4px 0 0 0;">🏫 ${escapeHtml(centerName)}</p>
+          </div>
+          <div style="text-align: left; font-size: 11px;">التاريخ: ${today}</div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>القسم</th>
+              <th>العنوان</th>
+              <th>العدد</th>
+              <th>التاريخ / الموقع</th>
+              <th>التفاصيل</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${related.map((r, i) => {
+              const sec = SECTIONS.find(s => s.id === r.sectionId);
+              return `<tr><td>${i + 1}</td><td>${sec ? sec.name : ''}</td><td>${escapeHtml(r.title)}</td><td>${escapeHtml(r.count || '-')}</td><td>${escapeHtml(r.location || '-')}</td><td>${escapeHtml(r.notes || '-')}</td></tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+      window.print();
+    }
+
+    function printFilteredExcelPDF() {
+      const tableWrap = document.getElementById('excelTableContainer');
+      if (!tableWrap) return;
+      const title = document.getElementById('viewerFileTitle').textContent;
+      const today = new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
+      const printArea = document.getElementById('officialPrintArea');
+      printArea.innerHTML = `
+        <div style="border-bottom: 3px solid #13315c; padding-bottom: 8px; display: flex; justify-content: space-between;">
+          <div>
+            <h1 style="font-size: 16px; font-weight: 800; margin: 0;">منطقة شرق غزة – كشف بيانات منسق</h1>
+            <p style="font-size: 12px; font-weight: 700; margin: 3px 0 0 0;">${escapeHtml(title)}</p>
+          </div>
+          <div style="font-size: 11px;">${today}</div>
+        </div>
+        <div>${tableWrap.innerHTML}</div>
+      `;
+      window.print();
+    }
+
+    // ==================== 12. أداة قص الصورة التفاعلية (Cropper) ====================
     let cropImgObj = null;
     let cropModeTarget = 'photo';
     let cropBox = { x: 20, y: 20, w: 200, h: 200 };
@@ -1410,6 +2148,7 @@
           if (mode === 'photo') {
             titleWrap.classList.remove('hidden');
             document.getElementById('croppedPhotoTitleInput').value = '';
+            document.getElementById('croppedPhotoCenterInput').value = '';
           } else {
             titleWrap.classList.add('hidden');
           }
@@ -1424,7 +2163,7 @@
     function setupCropCanvas() {
       const canvas = document.getElementById('cropCanvas');
       const maxW = Math.min(window.innerWidth - 48, 440);
-      const maxH = Math.round(window.innerHeight * 0.52);
+      const maxH = Math.round(window.innerHeight * 0.50);
       const scale = Math.min(maxW / cropImgObj.width, maxH / cropImgObj.height, 1);
 
       canvas.width = Math.round(cropImgObj.width * scale);
@@ -1577,6 +2316,7 @@
 
       if (cropModeTarget === 'photo') {
         const customTitle = document.getElementById('croppedPhotoTitleInput').value.trim();
+        const customCenter = document.getElementById('croppedPhotoCenterInput').value.trim();
         const fileId = 'img_' + Date.now();
         const filePayload = {
           id: fileId,
@@ -1589,6 +2329,7 @@
           sectionId: currentSectionId,
           kind: 'photo',
           title: customTitle || ('صورة موثقة - ' + new Date().toLocaleDateString('ar-EG')),
+          centerName: customCenter,
           location: new Date().toISOString().slice(0, 10),
           fileId: fileId,
           fileName: filePayload.name,
@@ -1596,12 +2337,13 @@
           deleted: false
         };
         await persistAndSyncRecord(rec, filePayload);
+        showToast('تم حفظ الصورة المقصوصة بنجاح ✓', 'success');
       } else if (cropModeTarget === 'ai') {
         await runSmartAIExtraction(croppedDataUrl);
       }
     }
 
-    // ==================== 8. التعبئة الذكية (Flash Lite 3.1 / 3.8) ====================
+    // ==================== 13. التعبئة الذكية (Flash Lite 3.1 / 3.8) ====================
     function openSmartAIModal() {
       document.getElementById('aiCameraInput').value = '';
       document.getElementById('aiGalleryInput').value = '';
@@ -1644,8 +2386,9 @@
 اقرأ النص الموجود في الصورة بدقة تامة (سواء كان مطبوعاً أو بخط اليد) وقم بتفريغه طباعياً وتنظيمه في كائن JSON فقط بالصيغة التالية دون أي نص إضافي:
 {
   "title": "عنوان مناسب ومختصر للسجل حسب القسم",
+  "centerName": "اسم المركز أو المدرسة المستخرج إن وجد أو فارغ",
   "count": "العدد أو الرقم الإجمالي المستخرج إن وجد أو فارغ",
-  "location": "الموقع أو المركز أو التاريخ المستخرج إن وجد أو فارغ",
+  "location": "الموقع أو التاريخ المستخرج إن وجد أو فارغ",
   "notes": "النص الكامل المستخرج والمرتب طباعياً بوضوح"
 }`;
 
@@ -1692,11 +2435,11 @@
       try {
         return JSON.parse(cleaned);
       } catch (e) {
-        return { title: 'تقرير مستخرج بالذكاء الاصطناعي', count: '', location: '', notes: rawText };
+        return { title: 'تقرير مستخرج بالذكاء الاصطناعي', centerName: '', count: '', location: '', notes: rawText };
       }
     }
 
-    // ==================== 9. العارض والمحرر الداخلي الشامل (Excel بألوانه ومعادلاته + Word + PDF + الصور) ====================
+    // ==================== 14. العارض والمحرر الداخلي الشامل + التظليل الأصفر عند البحث ====================
     let activeExcelState = null;
 
     const OFFICE_THEME_COLORS = [
@@ -1980,6 +2723,103 @@
       return wb;
     }
 
+    function executeViewerHighlightSearch() {
+      if (!activeViewerState) return;
+      const q = document.getElementById('viewerSearchInput').value.trim();
+      activeViewerState.highlightQuery = q;
+      const clearBtn = document.getElementById('clearViewerHighlightBtn');
+      const countBadge = document.getElementById('viewerMatchCountBadge');
+
+      if (!q) {
+        clearBtn.classList.add('hidden');
+        countBadge.classList.add('hidden');
+      } else {
+        clearBtn.classList.remove('hidden');
+      }
+
+      if (activeViewerState.type === 'excel' && activeExcelState) {
+        activeExcelState.highlightQuery = q;
+        const matches = renderExcelTableRowsOnly();
+        updateMatchCounterBadge(matches, q);
+      } else if (activeViewerState.type === 'word') {
+        const paper = document.getElementById('wordEditablePaper');
+        if (paper) {
+          // إزالة التظليل السابق أولاً
+          paper.innerHTML = paper.innerHTML.replace(/<mark class="search-hl-yellow">(.*?)<\/mark>/gi, '$1');
+          let count = 0;
+          if (q) {
+            const escapedQ = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const regex = new RegExp(`(${escapedQ})`, 'gi');
+            const walk = node => {
+              if (node.nodeType === Node.TEXT_NODE) {
+                if (regex.test(node.nodeValue)) {
+                  const span = document.createElement('span');
+                  span.innerHTML = escapeHtml(node.nodeValue).replace(regex, m => { count++; return `<mark class="search-hl-yellow">${m}</mark>`; });
+                  node.parentNode.replaceChild(span, node);
+                }
+              } else if (node.nodeType === Node.ELEMENT_NODE && node.tagName !== 'SCRIPT') {
+                Array.from(node.childNodes).forEach(walk);
+              }
+            };
+            walk(paper);
+            const first = paper.querySelector('mark.search-hl-yellow');
+            if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          updateMatchCounterBadge(count, q);
+        }
+      } else if (activeViewerState.type === 'pdf') {
+        const box = document.getElementById('pdfTextSearchMatchesBox');
+        if (box) {
+          if (!q) {
+            box.classList.add('hidden');
+            box.innerHTML = '';
+            updateMatchCounterBadge(0, '');
+          } else {
+            const ql = q.toLowerCase();
+            const hits = [];
+            (activeViewerState.pdfPagesText || []).forEach(p => {
+              if (p.text.toLowerCase().includes(ql)) {
+                hits.push(p);
+              }
+            });
+            updateMatchCounterBadge(hits.length, q);
+            box.classList.remove('hidden');
+            box.innerHTML = hits.length === 0
+              ? `<div class="text-xs text-rose-600 font-bold">لم يتم العثور على "${escapeHtml(q)}" في صفحات الـ PDF</div>`
+              : hits.map(h => `
+                  <div class="bg-white border border-amber-300 rounded-xl p-2 text-xs">
+                    <div class="font-extrabold text-amber-900 mb-0.5">📄 صفحة رقم (${h.pageNum}):</div>
+                    <div class="text-slate-800 leading-relaxed">${highlightTextYellow(h.text, q)}</div>
+                  </div>
+                `).join('');
+          }
+        }
+      } else if (activeViewerState.type === 'text') {
+        const pre = document.getElementById('plainTextViewerPre');
+        if (pre && activeViewerState.rawText !== undefined) {
+          pre.innerHTML = highlightTextYellow(activeViewerState.rawText, q);
+          const marks = pre.querySelectorAll('mark.search-hl-yellow');
+          updateMatchCounterBadge(marks.length, q);
+          if (marks[0]) marks[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+    }
+
+    function updateMatchCounterBadge(count, q) {
+      const badge = document.getElementById('viewerMatchCountBadge');
+      if (!q) {
+        badge.classList.add('hidden');
+        return;
+      }
+      badge.classList.remove('hidden');
+      badge.textContent = count > 0 ? `تم تظليل (${count}) تطابق بالأصفر` : '0 تطابق';
+    }
+
+    function clearViewerHighlightSearch() {
+      document.getElementById('viewerSearchInput').value = '';
+      executeViewerHighlightSearch();
+    }
+
     function renderExcelWorkspaceUI() {
       const body = document.getElementById('viewerContentBody');
       const st = activeExcelState;
@@ -2039,13 +2879,12 @@
         <div class="w-full space-y-2">
           <!-- شريط الفرز والفلترة المتقدم -->
           <div class="bg-white border border-slate-200 border-b-[3px] border-b-slate-300 rounded-xl p-2 shadow-xs space-y-2">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <input id="excelQuickSearch" type="text" value="${escapeHtml(st.quickSearch)}" oninput="onExcelFilterChange('quickSearch', this.value)"
-                placeholder="🔍 بحث فوري في خلايا الجدول..." class="flex-1 min-w-[140px] border border-slate-300 rounded-lg px-2.5 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
               <label class="inline-flex items-center gap-1 text-[11px] font-bold text-slate-700 bg-slate-100 px-2 py-1 rounded-lg cursor-pointer">
                 <input type="checkbox" ${st.firstRowIsHeader ? 'checked' : ''} onchange="onExcelFilterChange('firstRowIsHeader', this.checked)" />
                 <span>الصف الأول رأس جدول</span>
               </label>
+              <button type="button" onclick="printFilteredExcelPDF()" class="px-2.5 py-1 rounded-lg bg-slate-800 text-white text-[11px] font-extrabold btn-3d">🖨️ طباعة الجدول PDF</button>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
@@ -2069,18 +2908,19 @@
                 </select>
                 <button type="button" onclick="onExcelFilterChange('sortDir', 'asc')" class="px-2 py-1 rounded-md text-[11px] font-extrabold ${st.sortCol > 0 && st.sortDir === 'asc' ? 'bg-blue-600 text-white' : 'bg-white border border-slate-200 text-slate-700'}">↑</button>
                 <button type="button" onclick="onExcelFilterChange('sortDir', 'desc')" class="px-2 py-1 rounded-md text-[11px] font-extrabold ${st.sortCol > 0 && st.sortDir === 'desc' ? 'bg-blue-600 text-white' : 'bg-white border border-slate-200 text-slate-700'}">↓</button>
-                ${(st.quickSearch || st.filterCol > 0 || st.sortCol > 0) ? `<button type="button" onclick="resetExcelFilters()" class="px-1.5 py-1 rounded-md bg-rose-50 text-rose-600 text-[10px] font-extrabold">مسح</button>` : ''}
+                ${(st.filterCol > 0 || st.sortCol > 0) ? `<button type="button" onclick="resetExcelFilters()" class="px-1.5 py-1 rounded-md bg-rose-50 text-rose-600 text-[10px] font-extrabold">مسح</button>` : ''}
               </div>
             </div>
           </div>
 
           ${adminEditorBar}
 
-          <div id="excelTableContainer" class="w-full bg-white rounded-xl p-1.5 shadow-xs overflow-auto max-h-[62vh] excel-grid-wrap" dir="rtl"></div>
+          <div id="excelTableContainer" class="w-full bg-white rounded-xl p-1.5 shadow-xs overflow-auto max-h-[58vh] excel-grid-wrap" dir="rtl"></div>
         </div>
       `;
 
-      renderExcelTableRowsOnly();
+      const matches = renderExcelTableRowsOnly();
+      if (st.highlightQuery) updateMatchCounterBadge(matches, st.highlightQuery);
       if (isAdmin && st.selectedCell) {
         selectExcelCell(st.selectedCell.r, st.selectedCell.c, false);
       }
@@ -2090,7 +2930,7 @@
       const container = document.getElementById('excelTableContainer');
       const st = activeExcelState;
       const ws = st.workbook.worksheets[st.sheetIndex];
-      if (!container || !ws) return;
+      if (!container || !ws) return 0;
 
       const maxRow = Math.max(ws.rowCount || 1, 1);
       const maxCol = Math.max(ws.columnCount || 1, 1);
@@ -2101,22 +2941,12 @@
         dataRows.push(r);
       }
 
-      const q = st.quickSearch.trim().toLowerCase();
-      dataRows = dataRows.filter(r => {
-        if (st.filterCol > 0 && st.filterVal !== '') {
+      if (st.filterCol > 0 && st.filterVal !== '') {
+        dataRows = dataRows.filter(r => {
           const cellVal = getCellDisplayAndFormula(ws, ws.getCell(r, st.filterCol)).display.trim();
-          if (cellVal !== st.filterVal) return false;
-        }
-        if (q) {
-          let match = false;
-          for (let c = 1; c <= maxCol; c++) {
-            const txt = getCellDisplayAndFormula(ws, ws.getCell(r, c)).display.toLowerCase();
-            if (txt.includes(q)) { match = true; break; }
-          }
-          if (!match) return false;
-        }
-        return true;
-      });
+          return cellVal === st.filterVal;
+        });
+      }
 
       if (st.sortCol > 0) {
         const dir = st.sortDir === 'desc' ? -1 : 1;
@@ -2130,6 +2960,10 @@
         });
       }
 
+      const hlQuery = (st.highlightQuery || '').trim();
+      const hlLower = hlQuery.toLowerCase();
+      let matchCounter = 0;
+
       const buildRowHtml = (r, isHeaderRow) => {
         let tds = `<td class="bg-slate-100 text-slate-500 text-[10px] font-mono text-center select-none">${r}</td>`;
         for (let c = 1; c <= maxCol; c++) {
@@ -2137,9 +2971,12 @@
           const { display, formula } = getCellDisplayAndFormula(ws, cell);
           const inlineStyle = buildCellInlineStyle(cell);
           const isSelected = st.selectedCell && st.selectedCell.r === r && st.selectedCell.c === c;
+          const isMatched = hlLower && display.toLowerCase().includes(hlLower);
+          if (isMatched) matchCounter++;
           const formulaTag = formula ? `<span title="${escapeHtml(formula)}" class="inline-block ml-1 px-1 rounded bg-blue-600/15 text-blue-700 text-[9px] font-mono">fx</span>` : '';
           const tag = isHeaderRow ? 'th' : 'td';
-          tds += `<${tag} id="xcell_${r}_${c}" onclick="selectExcelCell(${r}, ${c}, true)" style="${inlineStyle}" class="cursor-pointer ${isSelected ? 'excel-cell-selected' : ''}">${formulaTag}${escapeHtml(display)}</${tag}>`;
+          const cellContent = isMatched ? highlightTextYellow(display, hlQuery) : escapeHtml(display);
+          tds += `<${tag} id="xcell_${r}_${c}" onclick="selectExcelCell(${r}, ${c}, true)" style="${inlineStyle}" class="cursor-pointer ${isSelected ? 'excel-cell-selected' : ''} ${isMatched ? 'excel-cell-hl-yellow' : ''}">${formulaTag}${cellContent}</${tag}>`;
         }
         return `<tr>${tds}</tr>`;
       };
@@ -2160,6 +2997,12 @@
           <tbody>${bodyHtml || `<tr><td colspan="${maxCol + 1}" class="text-center py-6 text-xs text-slate-400">لا توجد صفوف مطابقة لخيارات الفلترة</td></tr>`}</tbody>
         </table>
       `;
+
+      if (hlLower) {
+        const firstMatch = container.querySelector('.excel-cell-hl-yellow');
+        if (firstMatch) firstMatch.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+      }
+      return matchCounter;
     }
 
     function onExcelFilterChange(key, value) {
@@ -2172,7 +3015,6 @@
 
     function resetExcelFilters() {
       if (!activeExcelState) return;
-      activeExcelState.quickSearch = '';
       activeExcelState.filterCol = 0;
       activeExcelState.filterVal = '';
       activeExcelState.sortCol = 0;
@@ -2297,18 +3139,17 @@
       if (parentRec) {
         parentRec.fileName = newName;
         parentRec.fileMime = updatedFile.mime;
+        parentRec.searchIndex = await extractSearchIndexFromFile({ name: newName }, newBase64);
         await persistAndSyncRecord(parentRec, updatedFile);
       } else if (firestoreDb && navigator.onLine) {
         await uploadFileChunksToCloud(updatedFile);
-        showToast('تم حفظ ملف الإكسل بألوانه ومعادلاته ومزامنته ✓', 'success');
-      } else {
-        showToast('تم حفظ ملف الإكسل محلياً بألوانه ومعادلاته ✓', 'success');
       }
+      showToast('تم حفظ ملف الإكسل بألوانه ومعادلاته ومزامنته ✓', 'success');
     }
 
     async function buildDocxBase64FromHtml(htmlContent) {
       const container = document.createElement('div');
-      container.innerHTML = htmlContent;
+      container.innerHTML = htmlContent.replace(/<mark class="search-hl-yellow">(.*?)<\/mark>/gi, '$1');
 
       const xmlEsc = s => String(s || '')
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -2422,13 +3263,12 @@
       if (parentRec) {
         parentRec.fileName = finalName;
         parentRec.fileMime = updatedFile.mime;
+        parentRec.searchIndex = await extractSearchIndexFromFile({ name: finalName }, newDocxDataUrl);
         await persistAndSyncRecord(parentRec, updatedFile);
       } else if (firestoreDb && navigator.onLine) {
         await uploadFileChunksToCloud(updatedFile);
-        showToast('تم حفظ ملف Word ومزامنته لجميع الأجهزة ✓', 'success');
-      } else {
-        showToast('تم حفظ ملف Word محلياً بنجاح ✓', 'success');
       }
+      showToast('تم حفظ ملف Word ومزامنته لجميع الأجهزة ✓', 'success');
     }
 
     function execWordFormat(cmd, val = null) {
@@ -2457,12 +3297,20 @@
       }
     }
 
-    async function openInAppFileViewer(fileId, title, mimeHint) {
+    async function openInAppFileViewer(fileId, title, mimeHint, initialHighlight = '') {
       openModal('inAppViewerModal');
       document.getElementById('viewerFileTitle').textContent = title;
       const body = document.getElementById('viewerContentBody');
       const extra = document.getElementById('viewerToolbarExtra');
+      const searchBar = document.getElementById('viewerHighlightSearchBar');
+      const searchInput = document.getElementById('viewerSearchInput');
+      const clearBtn = document.getElementById('clearViewerHighlightBtn');
+      const matchBadge = document.getElementById('viewerMatchCountBadge');
+
       extra.innerHTML = '';
+      searchInput.value = initialHighlight || '';
+      clearBtn.classList.toggle('hidden', !initialHighlight);
+      matchBadge.classList.add('hidden');
       body.innerHTML = '<div class="py-12 text-xs font-extrabold text-slate-600 animate-pulse">⏳ جاري تحميل الملف وعرضه داخل التطبيق...</div>';
 
       const fileObj = await fetchFileFromLocalOrCloud(fileId);
@@ -2476,20 +3324,25 @@
 
       // 1. عرض الصور
       if (mime.startsWith('image/') || name.match(/\.(jpg|jpeg|png|gif|webp)$/)) {
+        activeViewerState = { type: 'image' };
+        searchBar.classList.add('hidden');
         body.innerHTML = `<img src="${fileObj.data}" alt="${escapeHtml(title)}" class="max-w-full max-h-full object-contain rounded-xl shadow-md bg-white" />`;
         return;
       }
 
-      // 2. عرض وتحرير ملفات Excel و CSV بألوانها ومعادلاتها الأصلية + الفرز والفلترة
+      searchBar.classList.remove('hidden');
+
+      // 2. عرض وتحرير ملفات Excel و CSV بألوانها ومعادلاتها الأصلية + الفرز والفلترة + التظليل الأصفر
       if (name.match(/\.(xlsx|xls|csv)$/) || mime.includes('spreadsheet') || mime.includes('excel') || mime.includes('csv')) {
         try {
           const wb = await loadWorkbookIntoExcelJS(fileObj);
+          activeViewerState = { type: 'excel', highlightQuery: initialHighlight || '' };
           activeExcelState = {
             fileObj,
             workbook: wb,
             sheetIndex: 0,
             selectedCell: { r: 1, c: 1 },
-            quickSearch: '',
+            highlightQuery: initialHighlight || '',
             filterCol: 0,
             filterVal: '',
             sortCol: 0,
@@ -2539,6 +3392,7 @@
 
           const result = await mammoth.convertToHtml({ arrayBuffer: bytes.buffer });
           const htmlBody = result.value || '<p>مستند فارغ</p>';
+          activeViewerState = { type: 'word', highlightQuery: initialHighlight || '' };
 
           const dlWord = document.createElement('a');
           dlWord.id = 'viewerDownloadWordBtn';
@@ -2574,13 +3428,14 @@
               </div>
             </div>
           `;
+          if (initialHighlight) executeViewerHighlightSearch();
         } catch (err) {
           body.innerHTML = `<div class="p-4 text-xs text-rose-600 font-bold">تعذر قراءة ملف Word: ${escapeHtml(err.message)}</div>`;
         }
         return;
       }
 
-      // 4. عرض ملفات PDF صفحة بصفحة داخل التطبيق باستخدام PDF.js
+      // 4. عرض ملفات PDF صفحة بصفحة داخل التطبيق مع استخراج النصوص للبحث والتظليل الأصفر
       if (mime === 'application/pdf' || name.endsWith('.pdf')) {
         try {
           pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -2590,11 +3445,21 @@
           for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
 
           const pdfDoc = await pdfjsLib.getDocument({ data: bytes }).promise;
-          body.innerHTML = `<div id="pdfPagesContainer" class="w-full flex flex-col items-center gap-3"></div>`;
+          const pdfPagesText = [];
+          activeViewerState = { type: 'pdf', pdfPagesText, highlightQuery: initialHighlight || '' };
+
+          body.innerHTML = `
+            <div id="pdfTextSearchMatchesBox" class="hidden w-full max-w-[760px] mb-3 space-y-1.5"></div>
+            <div id="pdfPagesContainer" class="w-full flex flex-col items-center gap-3"></div>
+          `;
           const pagesWrap = document.getElementById('pdfPagesContainer');
 
           for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
             const page = await pdfDoc.getPage(pageNum);
+            const textContent = await page.getTextContent();
+            const pageStr = textContent.items.map(it => it.str).join(' ');
+            pdfPagesText.push({ pageNum, text: pageStr });
+
             const unscaledViewport = page.getViewport({ scale: 1 });
             const targetWidth = Math.min(window.innerWidth - 36, 760);
             const scale = (targetWidth / unscaledViewport.width) * 1.4;
@@ -2610,6 +3475,7 @@
             pagesWrap.appendChild(canvas);
             await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
           }
+          if (initialHighlight) executeViewerHighlightSearch();
         } catch (err) {
           body.innerHTML = `<div class="p-4 text-xs text-rose-600 font-bold">تعذر عرض ملف PDF: ${escapeHtml(err.message)}</div>`;
         }
@@ -2620,19 +3486,22 @@
       try {
         const base64 = fileObj.data.split(',')[1];
         const decodedText = decodeURIComponent(escape(atob(base64)));
+        activeViewerState = { type: 'text', rawText: decodedText, highlightQuery: initialHighlight || '' };
         if (isAdmin) {
           body.innerHTML = `
             <div class="w-full max-w-2xl space-y-2">
               <div class="flex justify-end">
                 <button type="button" onclick="saveEditedPlainTextFile('${fileObj.id}', '${escapeHtml(fileObj.name)}')" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 border-b-2 border-emerald-800 text-white text-xs font-extrabold btn-3d">💾 حفظ التعديلات</button>
               </div>
-              <textarea id="plainTextFileEditor" rows="16" class="w-full bg-white p-4 rounded-xl border border-slate-300 text-xs leading-relaxed text-slate-800">${escapeHtml(decodedText)}</textarea>
+              <textarea id="plainTextFileEditor" rows="12" class="w-full bg-white p-4 rounded-xl border border-slate-300 text-xs leading-relaxed text-slate-800">${escapeHtml(decodedText)}</textarea>
+              <pre id="plainTextViewerPre" class="w-full bg-white p-4 rounded-xl border border-slate-200 text-xs whitespace-pre-wrap text-slate-800">${highlightTextYellow(decodedText, initialHighlight)}</pre>
             </div>
           `;
         } else {
-          body.innerHTML = `<pre class="w-full bg-white p-4 rounded-xl text-xs whitespace-pre-wrap text-slate-800">${escapeHtml(decodedText)}</pre>`;
+          body.innerHTML = `<pre id="plainTextViewerPre" class="w-full bg-white p-4 rounded-xl text-xs whitespace-pre-wrap text-slate-800">${highlightTextYellow(decodedText, initialHighlight)}</pre>`;
         }
       } catch (e) {
+        searchBar.classList.add('hidden');
         body.innerHTML = `
           <div class="bg-white rounded-2xl p-6 text-center space-y-3 my-auto">
             <p class="text-xs font-extrabold text-slate-700">تم حفظ الملف (${escapeHtml(fileObj.name)}) بنجاح داخل التطبيق.</p>
@@ -2655,10 +3524,10 @@
       await idbPut('files', updatedFile);
       const parentRec = allRecords.find(r => r.fileId === fileId && !r.deleted);
       if (parentRec) await persistAndSyncRecord(parentRec, updatedFile);
-      else showToast('تم حفظ الملف النصي ✓', 'success');
+      showToast('تم حفظ الملف النصي ✓', 'success');
     }
 
-    // ==================== 10. النسخ الاحتياطي والاستعادة (Backup & Restore) ====================
+    // ==================== 15. النسخ الاحتياطي والاستعادة (Backup & Restore) ====================
     function openBackupExportModal() {
       const today = new Date().toISOString().slice(0, 10);
       document.getElementById('backupCustomFileName').value = `نسخة_احتياطية_شرق_غزة_${today}.json`;
@@ -2673,7 +3542,7 @@
       const backupPayload = {
         app: 'EastGazaDatabase',
         exportedAt: new Date().toISOString(),
-        records: allRecords,
+        records: allRecords.filter(r => !r.permanentlyDeleted),
         files: allFiles
       };
 
@@ -2758,9 +3627,7 @@
           else allRecords[idx] = rec;
         }
 
-        renderSidebar();
-        renderCompactGrid();
-        if (currentSectionId) renderSectionRecords();
+        refreshAllUI();
         await flushUnsyncedRecords();
         showToast('تمت استعادة النسخة الاحتياطية ومزامنتها بنجاح ✓', 'success');
       } catch (err) {
@@ -2768,7 +3635,7 @@
       }
     }
 
-    // ==================== 11. الإعدادات والتصدير CSV ====================
+    // ==================== 16. الإعدادات والتصدير CSV ====================
     function openSettingsModal() {
       document.getElementById('geminiApiKeyInput').value = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
       openModal('settingsModal');
@@ -2793,18 +3660,18 @@
     function exportCurrentSectionCSV() {
       if (!currentSectionId) return;
       const sec = SECTIONS.find(s => s.id === currentSectionId);
-      const rows = [['القسم', 'النوع', 'العنوان', 'العدد', 'الموقع / التاريخ', 'ملاحظات / رابط']];
-      allRecords.filter(r => r.sectionId === currentSectionId && !r.deleted).forEach(r => {
-        rows.push([sec.name, r.kind || 'text', r.title, r.count, r.location, r.url || r.notes]);
+      const rows = [['القسم', 'المركز / المدرسة', 'النوع', 'العنوان', 'العدد', 'الموقع / التاريخ', 'ملاحظات / رابط']];
+      allRecords.filter(r => r.sectionId === currentSectionId && !r.deleted && !r.permanentlyDeleted).forEach(r => {
+        rows.push([sec.name, r.centerName || '', r.kind || 'text', r.title, r.count, r.location, r.url || r.notes]);
       });
       downloadCSV(rows, `east_gaza_${sec.id}.csv`);
     }
 
     function exportAllCSV() {
-      const rows = [['الترتيب', 'القسم', 'النوع', 'العنوان', 'العدد', 'الموقع / التاريخ', 'ملاحظات / رابط']];
+      const rows = [['الترتيب', 'القسم', 'المركز / المدرسة', 'النوع', 'العنوان', 'العدد', 'الموقع / التاريخ', 'ملاحظات / رابط']];
       SECTIONS.forEach(sec => {
-        allRecords.filter(r => r.sectionId === sec.id && !r.deleted).forEach(r => {
-          rows.push([sec.order, sec.name, r.kind || 'text', r.title, r.count, r.location, r.url || r.notes]);
+        allRecords.filter(r => r.sectionId === sec.id && !r.deleted && !r.permanentlyDeleted).forEach(r => {
+          rows.push([sec.order, sec.name, r.centerName || '', r.kind || 'text', r.title, r.count, r.location, r.url || r.notes]);
         });
       });
       downloadCSV(rows, 'east_gaza_full_database.csv');
@@ -2823,16 +3690,17 @@
       return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
-    // ==================== 12. التشغيل عند الفتح ====================
+    // ==================== 17. التشغيل عند الفتح ====================
     (async function bootstrapApp() {
+      setupPWASupport();
       initNavigationGuard();
       updateAdminUI();
       document.getElementById('geminiApiKeyInput').value = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
       await openIndexedDB();
       allRecords = await idbGetAll('records');
-      allRecords = allRecords.filter(r => !r.deleted);
-      renderSidebar();
-      renderCompactGrid();
+      allRecords = allRecords.filter(r => !r.permanentlyDeleted);
+      refreshAllUI();
+      updateConnectionAndQueueBadge();
       initCloudSync();
     })();
   </script>
